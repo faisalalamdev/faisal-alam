@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+
+#[Fillable(['title', 'slug', 'category', 'industry', 'role', 'url', 'image', 'summary', 'description', 'features', 'stack', 'featured', 'sort_order'])]
+class Project extends Model
+{
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'features' => 'array',
+            'stack' => 'array',
+            'featured' => 'boolean',
+            'sort_order' => 'integer',
+        ];
+    }
+
+    /**
+     * Use the slug in public URLs.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * Newest first, with an optional manual order.
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The live site host without scheme, e.g. "example.com".
+     */
+    public function host(): string
+    {
+        return preg_replace('#^https?://#', '', rtrim((string) $this->url, '/'));
+    }
+
+    /**
+     * Shape used by the admin panel scripts.
+     *
+     * @return array<string, mixed>
+     */
+    public function toAdminArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'category' => $this->category,
+            'industry' => $this->industry,
+            'role' => $this->role,
+            'url' => $this->url,
+            'image' => $this->image,
+            'summary' => $this->summary,
+            'description' => $this->description,
+            'features' => $this->features ?? [],
+            'stack' => $this->stack ?? [],
+            'featured' => $this->featured,
+            'createdAt' => $this->created_at?->toIso8601String(),
+            'updatedAt' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

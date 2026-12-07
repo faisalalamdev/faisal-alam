@@ -11,16 +11,23 @@
       { label: 'Proficiency', key: 'level', sortable: true, render: r => `<div class="flex items-center gap-3 min-w-[10rem]"><div class="flex-1 h-1.5 rounded-full bg-surface2 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-brand to-brand2" style="width:${+r.level}%"></div></div><span class="text-xs font-mono text-muted w-9">${+r.level}%</span></div>` },
       { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><button class="btn btn-icon" title="Edit" data-act="edit" data-id="${esc(r.id)}">${ic.edit}</button><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
-    onAction: async (a, id) => { const s = Store.get('skills', id); if (a === 'edit') open(s); if (a === 'del' && await confirmDelete(s.name)) { Store.remove('skills', id); t.refresh(); toast('success', 'Skill deleted'); } }
+    onAction: async (a, id) => {
+      const s = Store.get('skills', id); if (a === 'edit') open(s);
+      if (a === 'del' && await confirmDelete(s.name)) {
+        try { const r = await Store.remove('skills', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+      }
+    }
   });
   function open(s) { editing = s || null; clearErrs(f); $('#mTitle').textContent = s ? 'Edit skill' : 'Add skill'; f.name.value = s ? s.name : ''; f.category.value = s ? s.category : ''; f.level.value = s ? s.level : 80; $('#lvl').textContent = f.level.value + '%'; modal.open('#skillModal'); }
   f.level.addEventListener('input', () => $('#lvl').textContent = f.level.value + '%');
   $('#addBtn').addEventListener('click', () => open(null));
-  f.addEventListener('submit', (e) => {
+  f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f); let ok = true;
     if (!f.name.value.trim()) { setErr(f.name, 'Skill name is required.'); ok = false; } if (!f.category.value.trim()) { setErr(f.category, 'Category is required.'); ok = false; } if (!ok) return;
     const data = { name: f.name.value.trim(), category: f.category.value.trim(), level: +f.level.value };
-    const saved = editing ? Store.update('skills', editing.id, data) : Store.add('skills', data); if (!saved) return;
-    modal.close('#skillModal'); t.refresh(); toast('success', editing ? 'Skill updated' : 'Skill added');
+    try {
+      const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => editing ? Store.update('skills', editing.id, data) : Store.add('skills', data));
+      modal.close('#skillModal'); t.refresh(); toast('success', r.message);
+    } catch (err) { UI.serverErrors(f, err); }
   });
 })();

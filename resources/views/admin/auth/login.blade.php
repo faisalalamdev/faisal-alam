@@ -1,49 +1,37 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@extends('admin.layouts.auth')
+@section('auth_title', 'Login')
+@section('auth_page', 'login')
+@section('auth_contents')
 
-    <h1>Admin Login</h1>
+            <h1 class="text-2xl font-bold text-center">Welcome back</h1>
+            <p class="text-sm text-muted text-center mt-1 mb-6">Sign in to manage your portfolio.</p>
 
-    <form method="POST" action="{{ route('admin.login') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('admin.password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('admin.password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+            @if (session('status'))
+                <div class="mb-5 p-3 rounded-lg bg-tint1 text-sm text-center" role="status">{{ session('status') }}</div>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+            <form id="loginForm" method="POST" action="{{ route('admin.login') }}" novalidate class="space-y-4">
+                @csrf
+                <div>
+                    <label class="label" for="email">Email address</label>
+                    <input class="field @error('email') invalid @enderror" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" placeholder="you@example.com" required autofocus>
+                    @error('email')<p class="err show">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label class="label" for="password">Password</label>
+                        <button type="button" class="text-xs text-brand hover:underline" data-toggle-pass="#password">Show</button>
+                    </div>
+                    <input class="field @error('password') invalid @enderror" id="password" name="password" type="password" autocomplete="current-password" required>
+                    @error('password')<p class="err show">{{ $message }}</p>@enderror
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="remember" value="1" class="accent-[rgb(var(--brand))]" @checked(old('remember'))> Remember me</label>
+                    <a class="text-brand hover:underline" href="{{ route('admin.password.request') }}">Forgot password?</a>
+                </div>
+                <button id="loginBtn" class="btn btn-primary w-full !py-3" type="submit">Sign in</button>
+            </form>
+
+            <p class="text-center text-sm mt-6"><a class="text-muted hover:text-brand" href="{{ url('/') }}">← Back to website</a></p>
+
+@endsection

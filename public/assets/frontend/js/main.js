@@ -29,12 +29,36 @@
     });
   }
 
+  /* contact form: posts to Laravel (saved as a message in the admin panel) */
   const form = $('[data-contact-form]');
-  if (form) form.addEventListener('submit', (e) => {
-    e.preventDefault(); const f = new FormData(form);
-    const body = `${f.get('message')}\n\n— ${f.get('name')} (${f.get('email')})${f.get('budget') ? '\nBudget: ' + f.get('budget') : ''}`;
-    location.href = `mailto:${window.SITE.email}?subject=${encodeURIComponent(f.get('subject') || 'Project inquiry')}&body=${encodeURIComponent(body)}`;
-    const n = $('[data-contact-note]'); if (n) n.textContent = 'Opening your email app…';
+  if (form) form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const note = $('[data-contact-note]'), btn = $('button[type=submit]', form);
+    const say = (msg, ok) => { if (!note) return; note.textContent = msg; note.classList.toggle('text-brand', !!ok); note.classList.toggle('text-red-500', ok === false); };
+    $$('[data-error-for]', form).forEach(el => { el.textContent = ''; el.classList.add('hidden'); });
+    $$('.field', form).forEach(el => el.removeAttribute('aria-invalid'));
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    btn.disabled = true; say('Sending…');
+    try {
+      const res = await fetch(form.action || window.SITE.contactUrl, {
+        method: 'POST', body: new FormData(form), credentials: 'same-origin',
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': token }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { form.reset(); say(data.message || 'Thanks! Your message has been sent.', true); return; }
+      if (res.status === 422 && data.errors) {
+        Object.entries(data.errors).forEach(([name, msgs]) => {
+          const field = form.elements.namedItem(name), out = $(`[data-error-for="${name}"]`, form);
+          if (field) field.setAttribute('aria-invalid', 'true');
+          if (out) { out.textContent = msgs[0]; out.classList.remove('hidden'); }
+        });
+        say('Please check the highlighted fields.', false); return;
+      }
+      say(res.status === 429 ? 'Too many messages. Please wait a minute and try again.' : res.status === 419 ? 'Your session expired. Please refresh the page and try again.' : (data.message || 'Something went wrong. Please try again.'), false);
+    } catch (err) {
+      say('Network error. Please check your connection and try again.', false);
+    } finally { btn.disabled = false; }
   });
 
   window.Fx = { observe, initShots };

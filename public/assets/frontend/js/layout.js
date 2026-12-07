@@ -1,9 +1,10 @@
 /* Shared layout: theme toggle, mobile menu. Loaded in <head>. */
 (function () {
   const root = document.documentElement;
-  window.SITE = { email: 'faisal.alam.dev@gmail.com', phone: '+880 1624 823163', wa: '8801624823163',
-    github: 'https://github.com/faisalalamdev', linkedin: 'https://linkedin.com/in/faisalalamdev', web: 'https://faisalalamdev.com' };
-  try { root.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); } catch (e) { root.classList.add('dark'); }
+  /* Site details come from the Laravel layout (admin settings); these are fallbacks only. */
+  window.SITE = Object.assign({ email: '', phone: '', wa: '', github: '', linkedin: '', web: '', theme: 'dark', contactUrl: '' }, window.SITE || {});
+  const fallback = window.SITE.theme === 'light' ? 'light' : 'dark';
+  try { root.classList.toggle('dark', (localStorage.getItem('theme') || fallback) !== 'light'); } catch (e) { root.classList.toggle('dark', fallback !== 'light'); }
 
   function init() {
     const sync = () => { const d = root.classList.contains('dark');

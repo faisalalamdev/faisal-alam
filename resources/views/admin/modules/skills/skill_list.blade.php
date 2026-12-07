@@ -1,0 +1,12 @@
+@extends('admin.dashboard')
+@section('admin_title', 'Skills — Admin')
+@section('admin_page_title', 'Skills')
+@section('admin_contents')
+
+<div class="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h2 class="text-xl font-bold">Skills</h2><p class="text-sm text-muted">Proficiency bars shown on your About page.</p></div><div class="flex flex-wrap gap-2"><button id="addBtn" class="btn btn-primary"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg> Add skill</button></div></div><div class="card"><div class="card-h"><div class="relative w-full sm:w-72"><input id="q" type="search" class="field !pl-10" placeholder="Search…"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg></span></div><div class="flex flex-wrap items-center gap-2"></div></div><div id="tbl"></div></div><div id="skillModal" class="modal-bg"><div class="modal-box"><div class="card-h"><h2 id="mTitle">Add skill</h2><button class="btn btn-icon" data-modal-close aria-label="Close">✕</button></div><form id="skillForm" novalidate><div class="card-b space-y-4"><div><label class="label" for="name">Skill name <span class=text-red-500>*</span> </label><input class="field" id="name" name="name" placeholder="e.g. Laravel"></div><div><label class="label" for="category">Category <span class=text-red-500>*</span> </label><input class="field" id="category" name="category" list="skillCats" placeholder="Backend"><datalist id="skillCats"><option>Backend</option><option>Frontend</option><option>CMS</option><option>Database</option><option>Integration</option><option>Tools</option></datalist></div><div><label class="label" for="level">Proficiency </label> <div class="flex items-center gap-3"><input id="level" name="level" type="range" min="10" max="100" step="5" class="flex-1 accent-[rgb(var(--brand))]"><span id="lvl" class="font-mono text-sm w-12 text-right">80%</span></div></div></div><div class="flex justify-end gap-2 px-5 pb-5"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form></div></div>
+
+@endsection
+
+@push('admin_scripts')
+    <script src="{{ asset('assets/backend/js/skills.js') }}"></script>
+@endpush

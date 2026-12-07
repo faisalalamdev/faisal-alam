@@ -13,7 +13,8 @@
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="80" height="80" rx="40" fill="url(#g)"/><text x="40" y="51" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff">${esc(ini)}</text></svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
-  const PLACEHOLDER = 'assets/images/no-image.svg'; /* dummy image used when an image is missing or fails to load */
+  const CFG = window.ADMIN_CONFIG || {};
+  const PLACEHOLDER = (CFG.assetUrl || '') + 'images/no-image.svg'; /* dummy image used when an image is missing or fails to load */
   const INLINE_PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#8a8fc8" fill-opacity=".2"/><path d="M50 70l22-26 16 18 12-12 18 20z" fill="#8a8fc8" fill-opacity=".6"/><circle cx="58" cy="36" r="8" fill="#8a8fc8" fill-opacity=".6"/></svg>');
   /* any <img> that fails to load (missing file, broken path, bad URL) is swapped for the dummy image */
   document.addEventListener('error', (e) => {
@@ -21,7 +22,7 @@
     if (t.dataset.fb === '2') return;
     t.src = t.dataset.fb === '1' ? INLINE_PH : (t.dataset.fallback || PLACEHOLDER); t.dataset.fb = t.dataset.fb === '1' ? '2' : '1'; t.classList.add('is-placeholder');
   }, true);
-  const img = (src) => !src ? PLACEHOLDER : /^(data:|https?:|\/\/)/.test(src) ? src : '../' + src;
+  const img = (src) => !src ? PLACEHOLDER : /^(data:|https?:|\/\/)/.test(src) ? src : (CFG.siteUrl || '/') + String(src).replace(/^\/+/, '');
 
   /* ---------- SweetAlert helpers ---------- */
   const base = { customClass: { popup: 'sw-popup', confirmButton: 'btn btn-primary', cancelButton: 'btn btn-ghost', denyButton: 'btn btn-danger' }, buttonsStyling: false };
@@ -109,6 +110,21 @@
     e.textContent = msg || ''; e.classList.toggle('show', !!msg);
   };
   const clearErrs = (form) => $$('.field.invalid', form).forEach(f => setErr(f, ''));
+  /* show Laravel validation errors (422) next to the matching fields */
+  const serverErrors = (form, err, fallback) => {
+    const errors = (err && err.errors) || {}; let first = null; const loose = [];
+    Object.keys(errors).forEach(k => {
+      const name = k.split('.')[0], el = form && form.elements ? form.elements.namedItem(name) : null;
+      if (el && el.classList) { setErr(el, errors[k][0]); first = first || el; } else loose.push(errors[k][0]);
+    });
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('error', loose[0] || (err && err.status === 422 ? 'Please fix the highlighted fields' : (err && err.message) || fallback || 'Something went wrong'));
+  };
+  /* disable a button while a request runs */
+  const busy = async (btn, label, fn) => {
+    const old = btn ? btn.innerHTML : ''; if (btn) { btn.disabled = true; btn.innerHTML = label; }
+    try { return await fn(); } finally { if (btn) { btn.disabled = false; btn.innerHTML = old; } }
+  };
   const validUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol); } catch (e) { return false; } };
   const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   const strength = (pw) => { let s = 0; if (pw.length >= 8) s++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++; if (/\d/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++; return s; };
@@ -179,11 +195,10 @@
     $$('.dd').forEach(d => $('[data-dd]', d).addEventListener('click', (e) => { e.stopPropagation(); const o = d.classList.contains('open'); $$('.dd').forEach(x => x.classList.remove('open')); d.classList.toggle('open', !o); }));
     document.addEventListener('click', () => $$('.dd').forEach(x => x.classList.remove('open')));
     if (!window.Store) return;
-    const u = Store.user(), s = Store.settings();
-    $$('[data-user-name]').forEach(e => e.textContent = u.name); $$('[data-user-email]').forEach(e => e.textContent = u.email); $$('[data-user-title]').forEach(e => e.textContent = u.title || '');
+    const u = Store.user();
+    $$('[data-user-name]').forEach(e => e.textContent = u.name || ''); $$('[data-user-email]').forEach(e => e.textContent = u.email || ''); $$('[data-user-title]').forEach(e => e.textContent = u.title || '');
     $$('[data-user-avatar]').forEach(e => e.src = u.avatar || avatar(u.name));
-    $$('img[data-logo="light"]').forEach(e => { if (s.logoLight) e.src = s.logoLight; }); $$('img[data-logo="dark"]').forEach(e => { if (s.logoDark) e.src = s.logoDark; });
-    const unread = Store.all('messages').filter(m => !m.read).length;
+    const unread = Store.unread();
     $$('[data-unread]').forEach(e => { e.textContent = unread; e.classList.toggle('hidden', !unread); });
     $$('[data-logout]').forEach(b => b.addEventListener('click', async () => {
       const r = await Swal.fire(Object.assign({}, base, { icon: 'question', title: 'Log out?', text: 'You will need to sign in again to access the dashboard.', showCancelButton: true, confirmButtonText: 'Log out', cancelButtonText: 'Stay', reverseButtons: true }));
@@ -194,5 +209,5 @@
   /* form(): named access to controls (safe even for names like title/name/type) */
   const form = (el) => new Proxy(el, { get(t, p) { if (typeof p === 'string') { const c = t.elements && t.elements.namedItem(p); if (c) return c; } const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } });
 
-  window.UI = { form, $, $$, esc, slugify, fmtDate, avatar, img, toast, alert, confirmDelete, readImage, dropzone, hoverScroll, tagInput, modal, setErr, clearErrs, validUrl, validEmail, strength, bindStrength, table, base, PLACEHOLDER };
+  window.UI = { form, $, $$, esc, slugify, fmtDate, avatar, img, toast, alert, confirmDelete, readImage, dropzone, hoverScroll, tagInput, modal, setErr, clearErrs, serverErrors, busy, validUrl, validEmail, strength, bindStrength, table, base, PLACEHOLDER };
 })();

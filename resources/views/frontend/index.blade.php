@@ -1,5 +1,5 @@
 @extends('frontend.dashboard')
-@section('frontend_title', 'Faisal Alam — Full Stack Web Developer | Laravel & WordPress')
+@section('frontend_title', $site['siteTitle'] . ' | ' . $site['tagline'])
 @section('frontend_contents')
 
     @include('frontend.home.01_hero')

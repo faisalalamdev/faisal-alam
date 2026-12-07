@@ -1,45 +1,91 @@
-/* Data layer (localStorage demo). Every read/write in the admin goes through Store/Auth,
-   so replacing this single file with fetch() calls to your Laravel API makes the admin dynamic. */
+/* Data layer. Pages read the records Laravel rendered into window.ADMIN_DATA;
+   every write goes to the Laravel admin routes and returns a Promise. */
 (function () {
-  const NS = 'adm_';
-  const read = (k, d) => { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const write = (k, v) => {
-    try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; }
-    catch (e) { if (window.Swal) Swal.fire({ icon: 'error', title: 'Storage full', text: 'Browser storage is full. Use smaller images or delete some items.', customClass: { popup: 'sw-popup', confirmButton: 'btn btn-primary' }, buttonsStyling: false }); return false; }
+  const cfg = window.ADMIN_CONFIG || {};
+  const D = window.ADMIN_DATA || {};
+  const routes = cfg.routes || {};
+  const ROUTE = { projects: 'projects', posts: 'blog', services: 'services', skills: 'skills', experience: 'experience', messages: 'messages' };
+  const cache = {};
+  Object.keys(D).forEach(k => { if (Array.isArray(D[k])) cache[k] = D[k].slice(); });
+  const list = (n) => (cache[n] = cache[n] || []);
+  const url = (name, id) => {
+    const u = routes[name];
+    if (!u) throw new Error('Unknown route: ' + name);
+    return id == null ? u : u.replace('__ID__', encodeURIComponent(id));
   };
-  if (!read('seeded', false) && window.ADMIN_SEED) {
-    Object.keys(ADMIN_SEED).forEach(k => write(k, ADMIN_SEED[k])); write('seeded', true);
+
+  class ApiError extends Error {
+    constructor(message, status, errors) { super(message); this.status = status; this.errors = errors || {}; }
   }
-  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  let expiredShown = false;
+  async function request(method, u, body) {
+    const isForm = body instanceof FormData;
+    const headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': cfg.csrf };
+    if (body != null && !isForm) headers['Content-Type'] = 'application/json';
+    let res;
+    try {
+      res = await fetch(u, { method, headers, credentials: 'same-origin', body: body == null ? undefined : (isForm ? body : JSON.stringify(body)) });
+    } catch (e) {
+      throw new ApiError('Network error. Check your connection and try again.', 0);
+    }
+    let json = {};
+    try { json = await res.json(); } catch (e) { json = {}; }
+    if (res.status === 401 || res.status === 419) {
+      if (!expiredShown && window.Swal) {
+        expiredShown = true;
+        await Swal.fire({ icon: 'warning', title: 'Session expired', text: 'Please sign in again.', confirmButtonText: 'Sign in', customClass: { popup: 'sw-popup', confirmButton: 'btn btn-primary' }, buttonsStyling: false });
+      }
+      location.href = routes.login || location.href;
+      throw new ApiError('Session expired', res.status);
+    }
+    if (!res.ok) {
+      const msg = res.status === 422 ? (json.message || 'Please fix the highlighted fields') : (json.message || 'Something went wrong (' + res.status + ').');
+      throw new ApiError(msg, res.status, json.errors);
+    }
+    return json;
+  }
+
+  const put = (n, item) => { const a = list(n); const i = a.findIndex(x => String(x.id) === String(item.id)); if (i < 0) a.unshift(item); else a[i] = item; return item; };
+  const drop = (n, ids) => { const s = [].concat(ids).map(String); cache[n] = list(n).filter(x => s.indexOf(String(x.id)) < 0); };
+  const setUnread = (n) => { if (typeof n === 'number') D.unread = n; };
+
   const Store = {
-    all: (n) => read(n, []),
-    get: (n, id) => read(n, []).find(x => String(x.id) === String(id)),
-    add(n, item) { const a = read(n, []); item = Object.assign({ id: uid(), createdAt: new Date().toISOString() }, item); a.unshift(item); return write(n, a) ? item : null; },
-    update(n, id, patch) { const a = read(n, []); const i = a.findIndex(x => String(x.id) === String(id)); if (i < 0) return null; a[i] = Object.assign({}, a[i], patch, { updatedAt: new Date().toISOString() }); return write(n, a) ? a[i] : null; },
-    remove(n, id) { write(n, read(n, []).filter(x => String(x.id) !== String(id))); },
-    removeMany(n, ids) { const s = ids.map(String); write(n, read(n, []).filter(x => s.indexOf(String(x.id)) < 0)); },
-    settings: () => Object.assign({}, window.ADMIN_SEED ? ADMIN_SEED.settings : {}, read('settings', {})),
-    saveSettings(p) { return write('settings', Object.assign(Store.settings(), p)); },
-    user: () => Object.assign({}, window.ADMIN_SEED ? ADMIN_SEED.user : {}, read('user', {})),
-    saveUser(p) { return write('user', Object.assign(Store.user(), p)); },
-    resetDemo() { Object.keys(localStorage).filter(k => k.indexOf(NS) === 0 && k !== NS + 'theme').forEach(k => localStorage.removeItem(k)); }
+    all: (n) => list(n),
+    get: (n, id) => list(n).find(x => String(x.id) === String(id)),
+    item: () => D.item || null,
+    url,
+    async add(n, item) { const r = await request('POST', url(ROUTE[n] + '.store'), item); put(n, r.item); return r; },
+    async update(n, id, patch) { const r = await request('PUT', url(ROUTE[n] + '.update', id), patch); put(n, r.item); return r; },
+    async toggle(n, id, patch) { const r = await request('PATCH', url(ROUTE[n] + '.toggle', id), patch); put(n, r.item); return r; },
+    async remove(n, id) { const r = await request('DELETE', url(ROUTE[n] + '.destroy', id)); drop(n, id); setUnread(r.unread); return r; },
+    async removeMany(n, ids) { const r = await request('POST', url(ROUTE[n] + '.bulk-destroy'), { ids: ids.map(Number) }); drop(n, ids); setUnread(r.unread); return r; },
+
+    /* messages */
+    async markRead(id, read) { const r = await request('PATCH', url('messages.update', id), { read: !!read }); put('messages', r.item); setUnread(r.unread); return r; },
+    async markAllRead() { const r = await request('POST', url('messages.mark-all-read')); list('messages').forEach(m => { m.read = true; }); setUnread(0); return r; },
+    unread: () => typeof D.unread === 'number' ? D.unread : list('messages').filter(m => !m.read).length,
+
+    /* settings */
+    settings: () => Object.assign({}, D.settings || {}),
+    async saveSettings(group, data) { const r = await request('PUT', url('settings.update', group), data); D.settings = r.settings; return r; },
+    async uploadBrand(key, dataUrl) { const r = await request('POST', url('settings.branding.upload', key), { image: dataUrl }); D.settings = r.settings; return r; },
+    async resetBrand(key) { const r = await request('DELETE', url('settings.branding.reset', key)); D.settings = r.settings; return r; },
+    async uploadResume(file) { const f = new FormData(); f.append('resume', file); const r = await request('POST', url('settings.resume'), f); D.settings = r.settings; return r; },
+    async clearCache() { return request('POST', url('settings.clear-cache')); },
+
+    /* profile */
+    user: () => Object.assign({}, D.user || {}),
+    async saveUser(data) { const r = await request('PUT', url('profile.update'), data); D.user = r.user; return r; },
+    async uploadAvatar(dataUrl) { const r = await request('POST', url('profile.avatar'), { image: dataUrl }); D.user = r.user; return r; },
+    async removeAvatar() { const r = await request('DELETE', url('profile.avatar.remove')); D.user = r.user; return r; },
+    async changePassword(data) { return request('PUT', url('profile.password'), data); }
   };
+
   const Auth = {
-    session() { try { return JSON.parse(localStorage.getItem('adm_session') || sessionStorage.getItem('adm_session') || 'null'); } catch (e) { return null; } },
-    login(email, pw, remember) {
-      const u = Store.user();
-      if (email.trim().toLowerCase() !== u.email.toLowerCase() || pw !== u.password) return false;
-      const s = JSON.stringify({ email: u.email, at: new Date().toISOString(), remember: !!remember });
-      (remember ? localStorage : sessionStorage).setItem('adm_session', s); return true;
-    },
-    logout() { localStorage.removeItem('adm_session'); sessionStorage.removeItem('adm_session'); location.href = 'login.html'; },
-    createReset(email) {
-      if (email.trim().toLowerCase() !== Store.user().email.toLowerCase()) return null;
-      const t = uid() + uid(); write('reset', { token: t, exp: Date.now() + 15 * 60 * 1000 }); return t;
-    },
-    checkReset(t) { const r = read('reset', null); return !!(r && t && r.token === t && r.exp > Date.now()); },
-    resetPassword(t, pw) { if (!Auth.checkReset(t)) return false; Store.saveUser({ password: pw }); localStorage.removeItem(NS + 'reset'); return true; },
-    changePassword(cur, pw) { if (cur !== Store.user().password) return false; Store.saveUser({ password: pw }); return true; }
+    session: () => D.session || null,
+    logout() { const f = document.getElementById('logoutForm'); if (f) f.submit(); }
   };
-  window.Store = Store; window.Auth = Auth;
+
+  window.Store = Store; window.Auth = Auth; window.ApiError = ApiError;
 })();

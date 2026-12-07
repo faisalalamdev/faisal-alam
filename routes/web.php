@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
+use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,19 +12,27 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::controller(HomeController::class)->group(function () {
-    Route::get('/', 'index')->name('home');
-    Route::get('about', 'about')->name('about');
-    Route::get('services', 'services')->name('services');
-    Route::get('experience', 'experience')->name('experience');
-    Route::get('contact', 'contact')->name('contact');
+Route::middleware('site.maintenance')->group(function () {
+    Route::controller(HomeController::class)->group(function () {
+        Route::get('/', 'index')->name('home');
+        Route::get('about', 'about')->name('about');
+        Route::get('services', 'services')->name('services');
+        Route::get('experience', 'experience')->name('experience');
+        Route::get('contact', 'contact')->name('contact');
 
-    Route::get('projects', 'projects')->name('projects');
-    Route::get('projects/{slug}', 'projectDetails')->name('projects.show');
+        Route::get('projects', 'projects')->name('projects');
+        Route::get('projects/{slug}', 'projectDetails')->name('projects.show');
 
-    Route::get('blog', 'blog')->name('blog');
-    Route::get('blog/{slug}', 'blogDetails')->name('blog.show');
+        Route::get('blog', 'blog')->name('blog');
+        Route::get('blog/{slug}', 'blogDetails')->name('blog.show');
+    });
+
+    Route::post('contact', [ContactController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('contact.store');
 });
+
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 
 /*
 |--------------------------------------------------------------------------
@@ -32,10 +42,6 @@ Route::controller(HomeController::class)->group(function () {
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard.index');
-})->middleware(['auth:admin', 'verified'])->name('admin.dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -22,17 +22,24 @@
       { label: 'Live site', render: r => r.url ? `<a class="text-brand hover:underline text-xs" target="_blank" rel="noopener" href="${esc(r.url)}">${esc(r.url.replace(/^https?:\/\//, ''))}</a>` : '—' },
       { label: 'Featured', render: r => `<label class="switch"><input type="checkbox" data-toggle="featured" data-id="${esc(r.id)}" ${r.featured ? 'checked' : ''}><span></span></label>` },
       { label: 'Added', key: 'createdAt', sortable: true, render: r => `<span class="text-xs text-muted whitespace-nowrap">${fmtDate(r.createdAt)}</span>` },
-      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="View on site" target="_blank" href="../project.html?slug=${encodeURIComponent(r.slug)}">${ic.view}</a><a class="btn btn-icon" title="Edit" href="project-form.html?id=${esc(r.id)}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
+      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="View on site" target="_blank" href="${esc((window.ADMIN_CONFIG.siteUrl || '/') + 'projects/' + encodeURIComponent(r.slug))}">${ic.view}</a><a class="btn btn-icon" title="Edit" href="${esc(Store.url('projects.edit', r.id))}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
-    onToggle: (id, k, v) => { Store.update('projects', id, { [k]: v }); toast('success', v ? 'Marked as featured' : 'Removed from featured'); },
+    onToggle: async (id, k, v) => {
+      try { const r = await Store.toggle('projects', id, { [k]: v }); toast('success', r.message); }
+      catch (e) { toast('error', e.message); t.refresh(); }
+    },
     onSelect: (ids) => { bulk.classList.toggle('hidden', !ids.length); bulk.querySelector('span').textContent = ids.length; },
     onAction: async (a, id) => {
       const p = Store.get('projects', id);
-      if (a === 'del' && await confirmDelete(p.title)) { Store.remove('projects', id); t.refresh(); toast('success', 'Project deleted'); }
+      if (a === 'del' && await confirmDelete(p.title)) {
+        try { const r = await Store.remove('projects', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+      }
     }
   });
   bulk.addEventListener('click', async () => {
     const ids = t.selected();
-    if (ids.length && await confirmDelete(ids.length + ' selected project' + (ids.length > 1 ? 's' : ''))) { Store.removeMany('projects', ids); t.refresh(); toast('success', ids.length + ' project(s) deleted'); }
+    if (ids.length && await confirmDelete(ids.length + ' selected project' + (ids.length > 1 ? 's' : ''))) {
+      try { const r = await Store.removeMany('projects', ids); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+    }
   });
 })();

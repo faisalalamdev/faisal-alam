@@ -1,6 +1,8 @@
-/* Admin configuration. When you make the admin dynamic, point these to your Laravel backend. */
-window.ADMIN_CONFIG = {
-  siteUrl: '../',            // link to the public website
-  apiBase: '/api/admin',     // future REST base URL (all data access lives in store.js)
+/* Admin configuration. The Laravel layout sets window.ADMIN_CONFIG (URLs, routes, CSRF token) before this file. */
+window.ADMIN_CONFIG = Object.assign({
+  siteUrl: '/',              // link to the public website
+  assetUrl: '/assets/backend/',
+  routes: {},                // named Laravel routes, "__ID__" is replaced with the record id
+  csrf: '',
   pageSize: 8
-};
+}, window.ADMIN_CONFIG || {});

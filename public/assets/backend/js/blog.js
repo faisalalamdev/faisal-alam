@@ -15,8 +15,13 @@
       { label: 'Status', key: 'status', sortable: true, render: r => r.status === 'draft' ? '<span class="badge gray">Draft</span>' : '<span class="badge green">Published</span>' },
       { label: 'Date', key: 'date', render: r => `<span class="text-xs text-muted whitespace-nowrap">${esc(r.date || fmtDate(r.createdAt))}</span>` },
       { label: 'Read', render: r => `<span class="text-xs text-muted">${esc(r.read || '—')}</span>` },
-      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="Edit" href="blog-form.html?id=${esc(r.id)}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
+      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="Edit" href="${esc(Store.url('blog.edit', r.id))}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
-    onAction: async (a, id) => { const p = Store.get('posts', id); if (a === 'del' && await confirmDelete(p.title)) { Store.remove('posts', id); t.refresh(); toast('success', 'Post deleted'); } }
+    onAction: async (a, id) => {
+      const p = Store.get('posts', id);
+      if (a === 'del' && await confirmDelete(p.title)) {
+        try { const r = await Store.remove('posts', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+      }
+    }
   });
 })();

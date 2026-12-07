@@ -1,5 +1,5 @@
 @extends('frontend.dashboard')
-@section('frontend_title', 'Page Not Found | Faisal Alam')
+@section('frontend_title', 'Page Not Found | ' . (\Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle']))
 @section('frontend_description', 'The page you are looking for does not exist.')
 @section('frontend_robots', 'noindex, follow')
 @section('frontend_contents')

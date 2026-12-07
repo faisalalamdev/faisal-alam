@@ -11,9 +11,17 @@
       { label: 'Service', key: 'title', sortable: true, render: r => `<p class="font-semibold">${esc(r.title)}</p><p class="text-xs text-muted truncate max-w-sm">${esc(r.description)}</p>` },
       { label: 'Features', render: r => `<span class="badge">${(r.features || []).length} items</span>` },
       { label: 'Visible', render: r => `<label class="switch"><input type="checkbox" data-toggle="visible" data-id="${esc(r.id)}" ${r.visible ? 'checked' : ''}><span></span></label>` },
-      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="Edit" href="service-form.html?id=${esc(r.id)}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
+      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="Edit" href="${esc(Store.url('services.edit', r.id))}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
-    onToggle: (id, k, v) => { Store.update('services', id, { [k]: v }); toast('success', v ? 'Service is now visible' : 'Service hidden'); },
-    onAction: async (a, id) => { const s = Store.get('services', id); if (a === 'del' && await confirmDelete(s.title)) { Store.remove('services', id); t.refresh(); toast('success', 'Service deleted'); } }
+    onToggle: async (id, k, v) => {
+      try { const r = await Store.toggle('services', id, { [k]: v }); toast('success', r.message); }
+      catch (e) { toast('error', e.message); t.refresh(); }
+    },
+    onAction: async (a, id) => {
+      const s = Store.get('services', id);
+      if (a === 'del' && await confirmDelete(s.title)) {
+        try { const r = await Store.remove('services', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+      }
+    }
   });
 })();

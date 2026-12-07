@@ -1,1 +1,1 @@
-<footer class="px-6 py-4 text-xs text-muted border-t border-line">© <span id="yr"></span> Faisal Alam · Admin panel</footer>
+<footer class="px-6 py-4 text-xs text-muted border-t border-line">© <span id="yr">{{ date('Y') }}</span> {{ $adminSettings['siteTitle'] ? \Illuminate\Support\Str::before($adminSettings['siteTitle'], ' —') : 'Faisal Alam' }} · Admin panel</footer>

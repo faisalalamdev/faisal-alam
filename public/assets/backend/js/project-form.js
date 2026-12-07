@@ -1,10 +1,9 @@
 /* Add / edit project */
 (function () {
   const { $, $$, esc, setErr, clearErrs, validUrl, slugify, readImage, dropzone, confirmDelete, toast, tagInput, hoverScroll, img } = UI;
-  const id = new URLSearchParams(location.search).get('id');
-  const item = id ? Store.get('projects', id) : null;
+  const item = Store.item();
+  const listUrl = Store.url('projects.index');
   const f = UI.form($('#projectForm'));
-  if (id && !item) { UI.alert({ icon: 'error', title: 'Project not found', confirmButtonText: 'Back to projects' }).then(() => location.href = 'projects.html'); return; }
   $('#pageTitle').textContent = item ? 'Edit project' : 'Add project'; document.title = (item ? 'Edit' : 'Add') + ' project — Admin';
   $('#catList').innerHTML = [...new Set(['Laravel', 'WordPress', ...Store.all('projects').map(p => p.category)])].map(c => `<option value="${esc(c)}">`).join('');
   const stack = tagInput('#stackInput', item ? item.stack : ['PHP', 'Laravel MVC', 'MySQL']);
@@ -36,20 +35,25 @@
   f.slug.addEventListener('input', () => { slugTouched = true; });
   f.url.addEventListener('input', () => { $('#shotUrl').textContent = f.url.value.replace(/^https?:\/\//, '') || 'example.com'; }); $('#shotUrl').textContent = (item && item.url ? item.url.replace(/^https?:\/\//, '') : 'example.com');
 
-  f.addEventListener('submit', (e) => {
+  f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f); let ok = true; const bad = (el, m) => { setErr(el, m); ok = false; };
     const v = (k) => f[k].value.trim(); f.slug.value = slugify(v('slug') || v('title'));
     if (!v('title')) bad(f.title, 'Title is required.');
-    if (!f.slug.value) bad(f.slug, 'Slug is required.'); else if (Store.all('projects').some(p => p.slug === f.slug.value && p.id !== (item && item.id))) bad(f.slug, 'This slug is already used.');
+    if (!f.slug.value) bad(f.slug, 'Slug is required.'); else if (Store.all('projects').some(p => p.slug === f.slug.value && String(p.id) !== String(item && item.id))) bad(f.slug, 'This slug is already used.');
     if (!v('category')) bad(f.category, 'Category is required.');
     if (!v('url')) bad(f.url, 'Website URL is required.'); else if (!validUrl(v('url'))) bad(f.url, 'Enter a valid URL starting with http:// or https://');
     if (!v('summary')) bad(f.summary, 'Short summary is required.'); else if (v('summary').length > 220) bad(f.summary, 'Keep the summary under 220 characters.');
     if (!ok) { const first = $('.invalid', f) || $('#dzErr'); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return UI.toast('error', 'Please fix the highlighted fields'); }
     const data = { title: v('title'), slug: f.slug.value, category: v('category'), industry: v('industry'), url: v('url'), summary: v('summary'), description: v('description') || v('summary'), role: v('role'), featured: f.featured.checked, image, stack: stack.get(), features: $$('input', feats).map(i => i.value.trim()).filter(Boolean) };
-    const saved = item ? Store.update('projects', item.id, data) : Store.add('projects', data);
-    if (!saved) return;
-    toast('success', item ? 'Project updated' : 'Project created'); setTimeout(() => location.href = 'projects.html', 800);
+    try {
+      const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => item ? Store.update('projects', item.id, data) : Store.add('projects', data));
+      toast('success', r.message); setTimeout(() => location.href = listUrl, 800);
+    } catch (err) { UI.serverErrors(f, err); }
   });
   const del = $('#deleteBtn');
-  if (item) del.addEventListener('click', async () => { if (await confirmDelete(item.title)) { Store.remove('projects', item.id); toast('success', 'Project deleted'); setTimeout(() => location.href = 'projects.html', 700); } }); else del.remove();
+  if (item) del.addEventListener('click', async () => {
+    if (await confirmDelete(item.title)) {
+      try { const r = await Store.remove('projects', item.id); toast('success', r.message); setTimeout(() => location.href = listUrl, 700); } catch (err) { toast('error', err.message); }
+    }
+  }); else del.remove();
 })();

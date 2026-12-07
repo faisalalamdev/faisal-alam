@@ -1,6 +1,7 @@
 @extends('frontend.dashboard')
-@section('frontend_title', 'About | Faisal Alam')
-@section('frontend_description', 'About Faisal Alam, a Full Stack Web Developer from Dhaka, Bangladesh with 4+ years of experience in Laravel, WordPress, API and payment gateway integrations.')
+@php($ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'])
+@section('frontend_title', 'About | ' . $ownerName)
+@section('frontend_description', 'About ' . $ownerName . ', ' . $site['tagline'] . ' from ' . $site['location'] . ' with ' . $site['statYears'] . ' years of experience in Laravel, WordPress, API and payment gateway integrations.')
 @section('frontend_contents')
 
     <section class="hero-bg pt-14 pb-8 border-b border-line">
@@ -15,18 +16,22 @@
         <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-[auto_1fr] gap-10 items-start">
             <div class="reveal">
                 <div class="photo-frame w-fit mx-auto md:mx-0">
-                    <img src="{{ asset('assets/frontend/images/profile.png') }}" alt="Faisal Alam" width="226" height="283" class="w-52 object-cover">
+                    <img src="{{ asset('assets/frontend/images/profile.png') }}" alt="{{ $ownerName }}" width="226" height="283" class="w-52 object-cover">
                 </div>
                 <div class="card p-4 mt-4 text-sm space-y-1.5 max-w-[16.5rem]">
-                    <p><span class="text-muted">Based in</span> · Dhaka, Bangladesh</p>
-                    <p><span class="text-muted">Degree</span> · B.Sc. in CSE</p>
+                    @if ($site['location'])
+                        <p><span class="text-muted">Based in</span> · {{ $site['location'] }}</p>
+                    @endif
+                    @if ($degree)
+                        <p><span class="text-muted">Degree</span> · {{ $degree->title }}</p>
+                    @endif
                     <p><span class="text-muted">Focus</span> · Laravel &amp; WordPress</p>
                 </div>
             </div>
             <div class="space-y-4 text-muted reveal">
-                <p class="text-lg text-ink font-medium leading-relaxed">I'm a Full Stack Web Developer with 4+ years of professional experience building, customizing and deploying Laravel and WordPress websites for local and international clients.</p>
+                <p class="text-lg text-ink font-medium leading-relaxed">I'm a Full Stack Web Developer with {{ $site['statYears'] }} years of professional experience building, customizing and deploying Laravel and WordPress websites for local and international clients.</p>
                 <p>I'm skilled in PHP, Laravel MVC, MySQL, responsive frontend development, WordPress and WooCommerce, and experienced in API integration, payment gateway integration, end-to-end project testing, hosting configuration, deployment and client communication.</p>
-                <p>I've contributed to <b class="text-ink">38+ live websites</b> across corporate, eCommerce, education, travel and B2B industries.</p>
+                <p>I've contributed to <b class="text-ink">{{ $site['statSites'] }} live websites</b> across corporate, eCommerce, education, travel and B2B industries.</p>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="{{ route('contact') }}" class="btn btn-primary">
                         Work with me
@@ -70,60 +75,17 @@
                 <p class="eyebrow">Proficiency</p>
                 <h2 class="h2 mt-2 mb-7">What I'm good at</h2>
                 <div class="space-y-5">
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">PHP & Laravel MVC</span>
-                            <span class="text-muted">90%</span>
+                    @foreach ($skills as $skill)
+                        <div class="reveal">
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="font-medium">{{ $skill->name }}</span>
+                                <span class="text-muted">{{ $skill->level }}%</span>
+                            </div>
+                            <div class="bar" role="progressbar" aria-label="{{ $skill->name }}" aria-valuenow="{{ $skill->level }}" aria-valuemin="0" aria-valuemax="100">
+                                <span data-level="{{ $skill->level }}"></span>
+                            </div>
                         </div>
-                        <div class="bar">
-                            <span data-level="90"></span>
-                        </div>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">WordPress & WooCommerce</span>
-                            <span class="text-muted">90%</span>
-                        </div>
-                        <div class="bar">
-                            <span data-level="90"></span>
-                        </div>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">HTML5, CSS3, Tailwind, Bootstrap</span>
-                            <span class="text-muted">90%</span>
-                        </div>
-                        <div class="bar">
-                            <span data-level="90"></span>
-                        </div>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">MySQL</span>
-                            <span class="text-muted">85%</span>
-                        </div>
-                        <div class="bar">
-                            <span data-level="85"></span>
-                        </div>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">API & Payment Integration</span>
-                            <span class="text-muted">85%</span>
-                        </div>
-                        <div class="bar">
-                            <span data-level="85"></span>
-                        </div>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex justify-between text-sm mb-1.5">
-                            <span class="font-medium">jQuery & JavaScript</span>
-                            <span class="text-muted">70%</span>
-                        </div>
-                        <div class="bar">
-                            <span data-level="70"></span>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
             <div>

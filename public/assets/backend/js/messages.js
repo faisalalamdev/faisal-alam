@@ -4,7 +4,7 @@
   const trash = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   const eye = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const bulk = $('#bulkDel');
-  const refreshBadge = () => { const n = Store.all('messages').filter(m => !m.read).length; UI.$$('[data-unread]').forEach(e => { e.textContent = n; e.classList.toggle('hidden', !n); }); $('#unreadCount').textContent = n + ' unread'; };
+  const refreshBadge = () => { const n = Store.unread(); UI.$$('[data-unread]').forEach(e => { e.textContent = n; e.classList.toggle('hidden', !n); }); $('#unreadCount').textContent = n + ' unread'; };
   const t = UI.table({
     el: '#tbl', data: () => Store.all('messages'), select: true, sort: { key: 'createdAt', dir: 'desc' },
     search: { input: '#q', keys: ['name', 'email', 'subject', 'message'] }, filters: [{ input: '#fStatus', key: 'read', match: (r, v) => String(!!r.read) === v }],
@@ -20,19 +20,31 @@
     onAction: async (a, id) => { if (a === 'view') open(id); if (a === 'del') remove(id); },
     onDraw: refreshBadge
   });
-  async function remove(id) { const m = Store.get('messages', id); if (await confirmDelete('Message from ' + m.name)) { Store.remove('messages', id); t.refresh(); toast('success', 'Message deleted'); } }
+  async function remove(id) {
+    const m = Store.get('messages', id);
+    if (m && await confirmDelete('Message from ' + m.name)) {
+      try { const r = await Store.remove('messages', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+    }
+  }
   async function open(id) {
     const m = Store.get('messages', id); if (!m) return;
-    if (!m.read) { Store.update('messages', id, { read: true }); t.refresh(); }
+    if (!m.read) { try { await Store.markRead(id, true); t.refresh(); } catch (e) { toast('error', e.message); } }
     const r = await Swal.fire(Object.assign({}, UI.base, {
-      title: UI.esc(m.subject), width: 600, showCloseButton: true, showDenyButton: true, showCancelButton: true, confirmButtonText: 'Reply by email', denyButtonText: 'Delete', cancelButtonText: 'Mark as unread',
-      html: `<div class="text-left"><div class="flex items-center gap-3 mb-4"><img class="w-10 h-10 rounded-full" src="${UI.avatar(m.name)}" alt=""><div><p style="font-weight:600;color:rgb(var(--ink))">${esc(m.name)}</p><p style="font-size:.8rem">${esc(m.email)} · ${fmtDate(m.createdAt, true)}</p></div></div><p style="white-space:pre-wrap;line-height:1.7">${esc(m.message)}</p></div>`
+      title: esc(m.subject), width: 600, showCloseButton: true, showDenyButton: true, showCancelButton: true, confirmButtonText: 'Reply by email', denyButtonText: 'Delete', cancelButtonText: 'Mark as unread',
+      html: `<div class="text-left"><div class="flex items-center gap-3 mb-4"><img class="w-10 h-10 rounded-full" src="${UI.avatar(m.name)}" alt=""><div><p style="font-weight:600;color:rgb(var(--ink))">${esc(m.name)}</p><p style="font-size:.8rem">${esc(m.email)} · ${fmtDate(m.createdAt, true)}</p></div></div>${m.budget ? `<p style="font-size:.8rem;margin-bottom:.75rem"><b>Budget:</b> ${esc(m.budget)}</p>` : ''}<p style="white-space:pre-wrap;line-height:1.7">${esc(m.message)}</p></div>`
     }));
     if (r.isConfirmed) location.href = `mailto:${m.email}?subject=${encodeURIComponent('Re: ' + m.subject)}`;
     else if (r.isDenied) remove(id);
-    else if (r.dismiss === Swal.DismissReason.cancel) { Store.update('messages', id, { read: false }); t.refresh(); toast('info', 'Marked as unread'); }
+    else if (r.dismiss === Swal.DismissReason.cancel) { try { await Store.markRead(id, false); t.refresh(); toast('info', 'Marked as unread'); } catch (e) { toast('error', e.message); } }
   }
-  bulk.addEventListener('click', async () => { const ids = t.selected(); if (ids.length && await confirmDelete(ids.length + ' selected message' + (ids.length > 1 ? 's' : ''))) { Store.removeMany('messages', ids); t.refresh(); toast('success', 'Messages deleted'); } });
-  $('#markAll').addEventListener('click', () => { Store.all('messages').forEach(m => { if (!m.read) Store.update('messages', m.id, { read: true }); }); t.refresh(); toast('success', 'All messages marked as read'); });
+  bulk.addEventListener('click', async () => {
+    const ids = t.selected();
+    if (ids.length && await confirmDelete(ids.length + ' selected message' + (ids.length > 1 ? 's' : ''))) {
+      try { const r = await Store.removeMany('messages', ids); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+    }
+  });
+  $('#markAll').addEventListener('click', async () => {
+    try { const r = await Store.markAllRead(); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+  });
   refreshBadge();
 })();

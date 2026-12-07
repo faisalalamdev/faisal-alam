@@ -13,18 +13,25 @@
       { label: 'Highlights', render: r => `<span class="text-xs text-muted">${(r.points || []).length ? (r.points.length + ' points') : '—'}</span>` },
       { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><button class="btn btn-icon" title="Edit" data-act="edit" data-id="${esc(r.id)}">${ic.edit}</button><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
-    onAction: async (a, id) => { const s = Store.get('experience', id); if (a === 'edit') open(s); if (a === 'del' && await confirmDelete(s.title + ' · ' + s.org)) { Store.remove('experience', id); t.refresh(); toast('success', 'Entry deleted'); } }
+    onAction: async (a, id) => {
+      const s = Store.get('experience', id); if (a === 'edit') open(s);
+      if (a === 'del' && await confirmDelete(s.title + ' · ' + s.org)) {
+        try { const r = await Store.remove('experience', id); t.refresh(); toast('success', r.message); } catch (e) { toast('error', e.message); }
+      }
+    }
   });
   function open(s) {
     editing = s || null; clearErrs(f); $('#mTitle').textContent = s ? 'Edit entry' : 'Add entry';
-    f.type.value = s ? s.type : 'Job'; f.title.value = s ? s.title : ''; f.org.value = s ? s.org : ''; f.start.value = s ? s.start : ''; f.end.value = s ? s.end : ''; f.points.value = s ? (s.points || []).join('\n') : ''; modal.open('#expModal');
+    f.type.value = s ? s.type : 'Job'; f.title.value = s ? s.title : ''; f.org.value = s ? s.org : ''; f.start.value = s ? (s.start || '') : ''; f.end.value = s ? (s.end || '') : ''; f.points.value = s ? (s.points || []).join('\n') : ''; modal.open('#expModal');
   }
   $('#addBtn').addEventListener('click', () => open(null));
-  f.addEventListener('submit', (e) => {
+  f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f); let ok = true;
     if (!f.title.value.trim()) { setErr(f.title, 'Title is required.'); ok = false; } if (!f.org.value.trim()) { setErr(f.org, 'Organisation is required.'); ok = false; } if (!ok) return;
     const data = { type: f.type.value, title: f.title.value.trim(), org: f.org.value.trim(), start: f.start.value.trim(), end: f.end.value.trim(), points: f.points.value.split('\n').map(x => x.trim()).filter(Boolean) };
-    const saved = editing ? Store.update('experience', editing.id, data) : Store.add('experience', data); if (!saved) return;
-    modal.close('#expModal'); t.refresh(); toast('success', editing ? 'Entry updated' : 'Entry added');
+    try {
+      const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => editing ? Store.update('experience', editing.id, data) : Store.add('experience', data));
+      modal.close('#expModal'); t.refresh(); toast('success', r.message);
+    } catch (err) { UI.serverErrors(f, err); }
   });
 })();

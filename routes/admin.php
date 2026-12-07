@@ -7,28 +7,33 @@ use App\Http\Controllers\Admin\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Admin\Auth\NewPasswordController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Admin\Auth\RegisteredUserController;
 use App\Http\Controllers\Admin\Auth\VerifyEmailController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExperienceController;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SkillController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest:admin')
 ->prefix('admin')
 ->as('admin.')
 ->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store']);
-
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:10,1');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
@@ -62,4 +67,95 @@ Route::middleware('auth:admin')
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Panel
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:admin')
+->prefix('admin')
+->as('admin.')
+->group(function () {
+    Route::redirect('/', '/admin/dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Projects
+    Route::controller(ProjectController::class)->prefix('projects')->as('projects.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::post('bulk-delete', 'bulkDestroy')->name('bulk-destroy');
+        Route::get('{project:id}/edit', 'edit')->name('edit');
+        Route::put('{project:id}', 'update')->name('update');
+        Route::patch('{project:id}/toggle', 'toggle')->name('toggle');
+        Route::delete('{project:id}', 'destroy')->name('destroy');
+    });
+
+    // Blog posts
+    Route::controller(PostController::class)->prefix('blog')->as('blog.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{post:id}/edit', 'edit')->name('edit');
+        Route::put('{post:id}', 'update')->name('update');
+        Route::delete('{post:id}', 'destroy')->name('destroy');
+    });
+
+    // Services
+    Route::controller(ServiceController::class)->prefix('services')->as('services.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{service}/edit', 'edit')->name('edit');
+        Route::put('{service}', 'update')->name('update');
+        Route::patch('{service}/toggle', 'toggle')->name('toggle');
+        Route::delete('{service}', 'destroy')->name('destroy');
+    });
+
+    // Skills
+    Route::controller(SkillController::class)->prefix('skills')->as('skills.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('{skill}', 'update')->name('update');
+        Route::delete('{skill}', 'destroy')->name('destroy');
+    });
+
+    // Experience, education & training
+    Route::controller(ExperienceController::class)->prefix('experience')->as('experience.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('{experience}', 'update')->name('update');
+        Route::delete('{experience}', 'destroy')->name('destroy');
+    });
+
+    // Messages
+    Route::controller(MessageController::class)->prefix('messages')->as('messages.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('mark-all-read', 'markAllRead')->name('mark-all-read');
+        Route::post('bulk-delete', 'bulkDestroy')->name('bulk-destroy');
+        Route::patch('{message}', 'update')->name('update');
+        Route::delete('{message}', 'destroy')->name('destroy');
+    });
+
+    // Site settings
+    Route::controller(SettingController::class)->prefix('settings')->as('settings.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('resume', 'uploadResume')->name('resume');
+        Route::post('clear-cache', 'clearCache')->name('clear-cache');
+        Route::post('branding/{key}', 'uploadBrand')->name('branding.upload');
+        Route::delete('branding/{key}', 'resetBrand')->name('branding.reset');
+        Route::put('{group}', 'update')->name('update');
+    });
+
+    // Profile
+    Route::controller(ProfileController::class)->prefix('profile')->as('profile.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('/', 'update')->name('update');
+        Route::post('avatar', 'avatar')->name('avatar');
+        Route::delete('avatar', 'removeAvatar')->name('avatar.remove');
+        Route::put('password', 'password')->name('password');
+    });
 });

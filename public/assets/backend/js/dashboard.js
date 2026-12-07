@@ -3,9 +3,9 @@
   const { $, esc, fmtDate, img } = UI;
   const projects = Store.all('projects'), posts = Store.all('posts'), msgs = Store.all('messages'), services = Store.all('services');
   const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
-  set('#sProjects', projects.length); set('#sPosts', posts.length); set('#sMsgs', msgs.filter(m => !m.read).length); set('#sServices', services.length);
+  set('#sProjects', projects.length); set('#sPosts', posts.length); set('#sMsgs', Store.unread()); set('#sServices', services.length);
   set('#sFeatured', projects.filter(p => p.featured).length + ' featured'); set('#sTotalMsgs', msgs.length + ' total');
-  const u = Store.user(); set('#welcome', 'Welcome back, ' + u.name.split(' ')[0] + ' 👋');
+  const u = Store.user(); set('#welcome', 'Welcome back, ' + String(u.name || '').split(' ')[0] + ' 👋');
 
   /* donut: projects by category */
   const cats = {}; projects.forEach(p => cats[p.category] = (cats[p.category] || 0) + 1);
@@ -23,8 +23,8 @@
   $('#bars').innerHTML = months.map(m => `<div class="flex-1 flex flex-col items-center gap-2"><span class="text-xs font-semibold">${m.n}</span><div class="w-full max-w-[2.6rem] rounded-t-lg bg-gradient-to-t from-brand to-violet" style="height:${Math.max(6, m.n / max * 120)}px;opacity:${m.n ? 1 : .25}"></div><span class="text-xs text-muted">${m.l}</span></div>`).join('');
 
   /* recent messages / projects */
-  $('#recentMsgs').innerHTML = msgs.slice(0, 5).map(m => `<a href="messages.html" class="flex items-start gap-3 p-3 rounded-lg hover:bg-tint1 transition"><img class="w-9 h-9 rounded-full" src="${UI.avatar(m.name)}" alt=""><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${esc(m.name)} ${m.read ? '' : '<span class="badge peach ml-1">New</span>'}</p><p class="text-xs text-muted truncate">${esc(m.subject)}</p></div><span class="text-xs text-muted whitespace-nowrap">${fmtDate(m.createdAt)}</span></a>`).join('') || '<p class="empty">No messages yet.</p>';
-  $('#recentProjects').innerHTML = projects.slice(0, 5).map(p => `<tr><td><div class="flex items-center gap-3"><img class="thumb" src="${esc(img(p.image))}" alt=""><div><p class="font-semibold">${esc(p.title)}</p><p class="text-xs text-muted">${esc(p.industry || '')}</p></div></div></td><td><span class="chip">${esc(p.category)}</span></td><td class="text-muted text-xs">${fmtDate(p.createdAt)}</td><td class="text-right"><a class="btn-icon btn" href="project-form.html?id=${esc(p.id)}" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4 20 4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/></svg></a></td></tr>`).join('');
+  $('#recentMsgs').innerHTML = msgs.slice(0, 5).map(m => `<a href="${Store.url('messages.index')}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-tint1 transition"><img class="w-9 h-9 rounded-full" src="${UI.avatar(m.name)}" alt=""><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${esc(m.name)} ${m.read ? '' : '<span class="badge peach ml-1">New</span>'}</p><p class="text-xs text-muted truncate">${esc(m.subject)}</p></div><span class="text-xs text-muted whitespace-nowrap">${fmtDate(m.createdAt)}</span></a>`).join('') || '<p class="empty">No messages yet.</p>';
+  $('#recentProjects').innerHTML = projects.slice(0, 5).map(p => `<tr><td><div class="flex items-center gap-3"><img class="thumb" src="${esc(img(p.image))}" alt=""><div><p class="font-semibold">${esc(p.title)}</p><p class="text-xs text-muted">${esc(p.industry || '')}</p></div></div></td><td><span class="chip">${esc(p.category)}</span></td><td class="text-muted text-xs">${fmtDate(p.createdAt)}</td><td class="text-right"><a class="btn-icon btn" href="${esc(Store.url('projects.edit', p.id))}" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4 20 4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/></svg></a></td></tr>`).join('');
   const s = Store.settings();
   $('#siteStatus').innerHTML = s.maintenance ? '<span class="badge warn">Maintenance mode ON</span>' : '<span class="badge green">Site is live</span>';
 })();

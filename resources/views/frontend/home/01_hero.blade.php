@@ -1,20 +1,28 @@
-<section class="hero-bg pt-14 pb-12">
+<section class="hero-bg pt-14 pb-12" aria-labelledby="hero-title">
 
     <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-[1.4fr_1fr] gap-10 items-center">
 
         <div>
 
-            <p class="inline-flex items-center gap-2 text-sm text-muted card !rounded-full px-3 py-1 reveal">
-                <span class="live-dot"></span>
-                Available for new projects
-            </p>
+            @if ($site['available'])
+                <p class="inline-flex items-center gap-2 text-sm text-muted card !rounded-full px-3 py-1 reveal">
+                    <span class="live-dot"></span>
+                    Available for new projects
+                </p>
+            @endif
 
-            <h1 class="h1 mt-5 reveal" style="--d:60ms">
-                Full Stack Web Developer building fast
-                <span class="hl">Laravel &amp; WordPress</span> websites.
-            </h1>
+            @php
+                // *text* in the headline is highlighted; otherwise "Laravel & WordPress" is.
+                $heroTitle = e($site['heroTitle']);
+                $heroTitle = str_contains($heroTitle, '*')
+                    ? preg_replace('/\*(.+?)\*/', '<span class="hl">$1</span>', $heroTitle)
+                    : str_replace('Laravel &amp; WordPress', '<span class="hl">Laravel &amp; WordPress</span>', $heroTitle);
+            @endphp
+            <h1 id="hero-title" class="h1 mt-5 reveal" style="--d:60ms">{!! $heroTitle !!}</h1>
 
-            <p class="lead mt-4 reveal" style="--d:120ms">Hi, I'm Faisal Alam from Dhaka, Bangladesh. With 4+ years of experience and 38+ live websites, I handle everything from development and API or payment integration to hosting and deployment.</p>
+            @if ($site['heroText'])
+                <p class="lead mt-4 reveal" style="--d:120ms">{{ $site['heroText'] }}</p>
+            @endif
 
             <div class="flex flex-wrap gap-3 mt-7 reveal" style="--d:180ms">
                 <a href="{{ route('projects') }}" class="btn btn-primary">
@@ -24,7 +32,9 @@
                     </svg>
                 </a>
                 <a href="{{ route('contact') }}" class="btn btn-ghost">Contact me</a>
-                <a href="{{ asset('assets/frontend/Faisal_Alam_Resume.pdf') }}" download class="btn btn-ghost">Download CV</a>
+                @if ($site['resumePath'])
+                    <a href="{{ $site['resumeUrl'] }}" download="{{ $site['resumeName'] }}" class="btn btn-ghost">Download CV</a>
+                @endif
             </div>
 
         </div>
@@ -32,11 +42,11 @@
         <div class="reveal flex md:justify-end" style="--d:120ms">
             <div class="relative w-fit mx-auto">
                 <div class="photo-frame">
-                    <img src="{{ asset('assets/frontend/images/profile.png') }}" width="226" height="283" alt="Faisal Alam" class="w-52 sm:w-56 object-cover">
+                    <img src="{{ asset('assets/frontend/images/profile.png') }}" width="226" height="283" alt="{{ \Illuminate\Support\Str::before($site['siteTitle'], ' —') }}" class="w-52 sm:w-56 object-cover">
                 </div>
                 <span class="float-badge b1">Laravel</span>
                 <span class="float-badge b2">WordPress</span>
-                <span class="float-badge b3">38+ live sites</span>
+                <span class="float-badge b3">{{ $site['statSites'] }} live sites</span>
             </div>
         </div>
 

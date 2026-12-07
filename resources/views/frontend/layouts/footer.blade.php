@@ -4,7 +4,7 @@
 
         <p class="flex items-center gap-2">
             <img src="{{ asset('assets/frontend/images/logo-icon.png') }}" alt="" class="w-8 h-8 rounded-md">
-            © 2026 Faisal Alam · Full Stack Web Developer
+            © {{ date('Y') }} {{ \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'] }} · {{ \Illuminate\Support\Str::after($site['siteTitle'], '— ') ?: $site['tagline'] }}
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
@@ -17,9 +17,14 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <a class="hover:text-brand transition" target="_blank" rel="noopener" href="https://github.com/faisalalamdev">GitHub</a>
-            <a class="hover:text-brand transition" target="_blank" rel="noopener" href="https://linkedin.com/in/faisalalamdev">LinkedIn</a>
-            <a class="hover:text-brand transition" href="mailto:faisal.alam.dev@gmail.com">Email</a>
+            @foreach (['github' => 'GitHub', 'linkedin' => 'LinkedIn', 'facebook' => 'Facebook', 'twitter' => 'X'] as $key => $label)
+                @if ($site[$key])
+                    <a class="hover:text-brand transition" target="_blank" rel="noopener" href="{{ $site[$key] }}">{{ $label }}</a>
+                @endif
+            @endforeach
+            @if ($site['email'])
+                <a class="hover:text-brand transition" href="mailto:{{ $site['email'] }}">Email</a>
+            @endif
         </div>
 
     </div>

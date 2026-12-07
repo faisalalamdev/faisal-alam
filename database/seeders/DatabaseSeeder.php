@@ -4,6 +4,12 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Seeders\Admin\AdminSeeder;
+use Database\Seeders\Content\ExperienceSeeder;
+use Database\Seeders\Content\PostSeeder;
+use Database\Seeders\Content\ProjectSeeder;
+use Database\Seeders\Content\ServiceSeeder;
+use Database\Seeders\Content\SettingSeeder;
+use Database\Seeders\Content\SkillSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -23,6 +29,14 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
 
-        $this->call(AdminSeeder::class);
+        $this->call([
+            AdminSeeder::class,
+            SettingSeeder::class,
+            ProjectSeeder::class,
+            PostSeeder::class,
+            ServiceSeeder::class,
+            SkillSeeder::class,
+            ExperienceSeeder::class,
+        ]);
     }
 }

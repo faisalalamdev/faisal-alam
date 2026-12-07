@@ -1,5 +1,6 @@
 @extends('admin.dashboard')
 @section('admin_title', 'Dashboard — Admin')
+@section('admin_page_title', 'Dashboard')
 @section('admin_contents')
 
     <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
@@ -7,7 +8,7 @@
             <h2 id="welcome" class="text-xl font-bold">Welcome back</h2>
             <p class="text-sm text-muted">Here's what's happening with your portfolio.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2"><span id="siteStatus"></span><a href="project-form.html" class="btn btn-primary"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div class="flex flex-wrap items-center gap-2"><span id="siteStatus"></span><a href="{{ route('admin.projects.create') }}" class="btn btn-primary"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M12 5v14M5 12h14" />
                 </svg> Add project</a></div>
     </div>
@@ -55,7 +56,7 @@
     <div class="grid lg:grid-cols-3 gap-4 mt-4">
         <div class="card lg:col-span-2">
             <div class="card-h">
-                <h2>Messages · last 6 months</h2><a class="text-sm text-brand hover:underline" href="messages.html">Open inbox →</a>
+                <h2>Messages · last 6 months</h2><a class="text-sm text-brand hover:underline" href="{{ route('admin.messages.index') }}">Open inbox →</a>
             </div>
             <div class="card-b">
                 <div id="bars" class="flex items-end gap-3 h-48"></div>
@@ -75,7 +76,7 @@
     <div class="grid lg:grid-cols-3 gap-4 mt-4">
         <div class="card lg:col-span-2">
             <div class="card-h">
-                <h2>Recent projects</h2><a class="text-sm text-brand hover:underline" href="projects.html">View all →</a>
+                <h2>Recent projects</h2><a class="text-sm text-brand hover:underline" href="{{ route('admin.projects.index') }}">View all →</a>
             </div>
             <div class="tbl-wrap">
                 <table class="tbl">
@@ -104,15 +105,15 @@
             <h2>Quick actions</h2>
         </div>
         <div class="card-b grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <a href="project-form.html" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <a href="{{ route('admin.projects.create') }}" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M12 5v14M5 12h14" />
-                </svg> New project</a><a href="blog-form.html" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                </svg> New project</a><a href="{{ route('admin.blog.create') }}" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M12 5v14M5 12h14" />
-                </svg> New blog post</a><a href="settings.html#logos" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                </svg> New blog post</a><a href="{{ route('admin.settings.index') }}#logos" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="16" rx="2" />
                     <circle cx="9" cy="10" r="2" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 16-5-5-9 9" />
-                </svg> Change logos</a><a href="settings.html#system" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                </svg> Change logos</a><a href="{{ route('admin.settings.index') }}#system" class="btn btn-ghost justify-start"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
                 </svg> Maintenance mode</a>
@@ -120,3 +121,7 @@
     </div>
 
 @endsection
+
+@push('admin_scripts')
+    <script src="{{ asset('assets/backend/js/dashboard.js') }}"></script>
+@endpush

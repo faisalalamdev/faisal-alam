@@ -1,6 +1,7 @@
 @extends('frontend.dashboard')
-@section('frontend_title', 'Contact | Faisal Alam')
-@section('frontend_description', 'Contact Faisal Alam to discuss your Laravel or WordPress project, timeline and budget.')
+@php($ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'])
+@section('frontend_title', 'Contact | ' . $ownerName)
+@section('frontend_description', 'Contact ' . $ownerName . ' to discuss your Laravel or WordPress project, timeline and budget.')
 @section('frontend_contents')
 
     <section class="hero-bg pt-14 pb-8 border-b border-line">
@@ -17,70 +18,92 @@
 
             <div class="space-y-3">
 
-                <a href="mailto:faisal.alam.dev@gmail.com" class="card hoverable tint-top tint-bg c1 p-4 block reveal">
-                    <p class="text-xs font-semibold text-brand uppercase tracking-wider">Email</p>
-                    <p class="mt-0.5 font-medium break-all">faisal.alam.dev@gmail.com</p>
-                </a>
+                @if ($site['email'])
+                    <a href="mailto:{{ $site['email'] }}" class="card hoverable tint-top tint-bg c1 p-4 block reveal">
+                        <p class="text-xs font-semibold text-brand uppercase tracking-wider">Email</p>
+                        <p class="mt-0.5 font-medium break-all">{{ $site['email'] }}</p>
+                    </a>
+                @endif
 
-                <a href="tel:+8801624823163" class="card hoverable tint-top tint-bg c2 p-4 block reveal">
-                    <p class="text-xs font-semibold text-brand uppercase tracking-wider">Phone</p>
-                    <p class="mt-0.5 font-medium break-all">+880 1624 823163</p>
-                </a>
+                @if ($site['phone'])
+                    <a href="{{ $site['phoneHref'] }}" class="card hoverable tint-top tint-bg c2 p-4 block reveal">
+                        <p class="text-xs font-semibold text-brand uppercase tracking-wider">Phone</p>
+                        <p class="mt-0.5 font-medium break-all">{{ $site['phone'] }}</p>
+                    </a>
+                @endif
 
-                <a href="https://wa.me/8801624823163" class="card hoverable tint-top tint-bg c3 p-4 block reveal" target="_blank" rel="noopener">
-                    <p class="text-xs font-semibold text-brand uppercase tracking-wider">WhatsApp</p>
-                    <p class="mt-0.5 font-medium break-all">Message me directly</p>
-                </a>
+                @if ($site['whatsappUrl'])
+                    <a href="{{ $site['whatsappUrl'] }}" class="card hoverable tint-top tint-bg c3 p-4 block reveal" target="_blank" rel="noopener">
+                        <p class="text-xs font-semibold text-brand uppercase tracking-wider">WhatsApp</p>
+                        <p class="mt-0.5 font-medium break-all">Message me directly</p>
+                    </a>
+                @endif
 
-                <div class="card hoverable tint-top tint-bg c4 p-4 block reveal">
-                    <p class="text-xs font-semibold text-brand uppercase tracking-wider">Location</p>
-                    <p class="mt-0.5 font-medium break-all">Dhaka, Bangladesh</p>
-                </div>
+                @if ($site['location'])
+                    <div class="card hoverable tint-top tint-bg c4 p-4 block reveal">
+                        <p class="text-xs font-semibold text-brand uppercase tracking-wider">Location</p>
+                        <address class="mt-0.5 font-medium break-all not-italic">{{ $site['location'] }}</address>
+                    </div>
+                @endif
 
                 <div class="card p-4 reveal">
                     <p class="text-xs font-semibold text-brand uppercase tracking-wider mb-2">Elsewhere</p>
                     <div class="flex flex-wrap gap-4 text-sm">
-                        <a class="hover:text-brand" target="_blank" rel="noopener" href="https://github.com/faisalalamdev">GitHub</a>
-                        <a class="hover:text-brand" target="_blank" rel="noopener" href="https://linkedin.com/in/faisalalamdev">LinkedIn</a>
-                        <a class="hover:text-brand" target="_blank" rel="noopener" href="https://faisalalamdev.com">Portfolio</a>
+                        @foreach (['github' => 'GitHub', 'linkedin' => 'LinkedIn', 'facebook' => 'Facebook', 'twitter' => 'X', 'website' => 'Portfolio'] as $key => $label)
+                            @if ($site[$key])
+                                <a class="hover:text-brand" target="_blank" rel="noopener" href="{{ $site[$key] }}">{{ $label }}</a>
+                            @endif
+                        @endforeach
                     </div>
                 </div>
 
             </div>
 
-            <form data-contact-form class="card p-6 space-y-4 reveal">
+            <form data-contact-form method="POST" action="{{ route('contact.store') }}" class="card p-6 space-y-4 reveal">
+                @csrf
+
+                @if (session('contact_status'))
+                    <p class="text-sm text-brand" role="status">{{ session('contact_status') }}</p>
+                @endif
+
+                <div class="hidden" aria-hidden="true">
+                    <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+                </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
                     <label class="block">
                         <span class="text-sm text-muted">Name</span>
-                        <input class="field mt-1" name="name" required placeholder="Your name">
+                        <input class="field mt-1" name="name" value="{{ old('name') }}" maxlength="120" required placeholder="Your name">
+                        <span data-error-for="name" class="@error('name') @else hidden @enderror block text-xs text-red-500 mt-1">@error('name'){{ $message }}@enderror</span>
                     </label>
                     <label class="block">
                         <span class="text-sm text-muted">Email</span>
-                        <input class="field mt-1" name="email" type="email" required placeholder="you@example.com">
+                        <input class="field mt-1" name="email" value="{{ old('email') }}" maxlength="190" type="email" required placeholder="you@example.com">
+                        <span data-error-for="email" class="@error('email') @else hidden @enderror block text-xs text-red-500 mt-1">@error('email'){{ $message }}@enderror</span>
                     </label>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
                     <label class="block">
                         <span class="text-sm text-muted">Subject</span>
-                        <input class="field mt-1" name="subject" placeholder="Project inquiry">
+                        <input class="field mt-1" name="subject" value="{{ old('subject') }}" maxlength="190" placeholder="Project inquiry">
+                        <span data-error-for="subject" class="@error('subject') @else hidden @enderror block text-xs text-red-500 mt-1">@error('subject'){{ $message }}@enderror</span>
                     </label>
                     <label class="block">
                         <span class="text-sm text-muted">Budget (optional)</span>
                         <select class="field mt-1" name="budget">
                             <option value="">Select…</option>
-                            <option>Under $500</option>
-                            <option>$500 – $1,500</option>
-                            <option>$1,500 – $5,000</option>
-                            <option>$5,000+</option>
+                            @foreach (['Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000+'] as $budget)
+                                <option @selected(old('budget') === $budget)>{{ $budget }}</option>
+                            @endforeach
                         </select>
                     </label>
                 </div>
 
                 <label class="block">
                     <span class="text-sm text-muted">Message</span>
-                    <textarea class="field mt-1" name="message" rows="6" required placeholder="Tell me about your project…"></textarea>
+                    <textarea class="field mt-1" name="message" rows="6" required minlength="10" maxlength="5000" placeholder="Tell me about your project…">{{ old('message') }}</textarea>
+                        <span data-error-for="message" class="@error('message') @else hidden @enderror block text-xs text-red-500 mt-1">@error('message'){{ $message }}@enderror</span>
                 </label>
 
                 <div class="flex flex-wrap items-center gap-4">

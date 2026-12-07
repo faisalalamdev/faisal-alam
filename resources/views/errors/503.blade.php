@@ -5,29 +5,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Under Maintenance | Faisal Alam</title>
+    @php
+        $ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'];
+        $eta = $eta ?? null;
+    @endphp
+    <title>Under Maintenance | {{ $ownerName }}</title>
 
-    <meta name="description" content="Faisal Alam is a Full Stack Web Developer in Dhaka, Bangladesh with 4+ years of experience building Laravel and WordPress websites, API and payment gateway integrations. 38+ live websites delivered.">
-    <meta name="author" content="Faisal Alam">
+    <meta name="description" content="{{ $site['metaDescription'] }}">
+    <meta name="author" content="{{ $ownerName }}">
     <meta name="robots" content="noindex, nofollow">
-    <meta property="og:title" content="Under Maintenance | Faisal Alam">
-    <meta property="og:description" content="Faisal Alam is a Full Stack Web Developer in Dhaka, Bangladesh with 4+ years of experience building Laravel and WordPress websites, API and payment gateway integrations. 38+ live websites delivered.">
+    <meta property="og:title" content="Under Maintenance | {{ $ownerName }}">
+    <meta property="og:description" content="{{ $site['metaDescription'] }}">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#161626">
 
-    <link rel="icon" href="{{ asset('assets/frontend/images/favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/frontend/images/favicon-32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/frontend/images/favicon-16.png') }}">
+    @if ($site['faviconUrl'])
+        <link rel="icon" href="{{ $site['faviconUrl'] }}">
+    @else
+        <link rel="icon" href="{{ asset('assets/frontend/images/favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/frontend/images/favicon-32.png') }}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/frontend/images/favicon-16.png') }}">
+    @endif
     <link rel="apple-touch-icon" href="{{ asset('assets/frontend/images/apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <script src="{{ asset('assets/frontend/js/tailwind.config.js') }}"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{{ asset('assets/frontend/js/tailwind.config.js') }}"></script>
 
     <link rel="stylesheet" href="{{ asset('assets/frontend/css/style.css') }}">
 
+    <script>
+        window.SITE = {!! json_encode(['email' => $site['email'], 'phone' => $site['phone'], 'theme' => $site['defaultTheme'] ?: 'dark'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};
+    </script>
     <script src="{{ asset('assets/frontend/js/layout.js') }}"></script>
 </head>
 
@@ -36,9 +47,9 @@
     <div class="hero-bg min-h-screen flex flex-col">
 
         <header class="max-w-6xl w-full mx-auto px-5 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center" aria-label="Faisal Alam — Home">
-                <img src="{{ asset('assets/frontend/images/logo-wordmark.png') }}" alt="Faisal Alam — Full Stack Developer" class="logo-light h-14 w-auto">
-                <img src="{{ asset('assets/frontend/images/logo-wordmark-light.png') }}" alt="Faisal Alam — Full Stack Developer" class="logo-dark h-14 w-auto">
+            <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ $site['siteTitle'] }} — Home">
+                <img src="{{ $site['logoLightUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-light h-14 w-auto">
+                <img src="{{ $site['logoDarkUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-dark h-14 w-auto">
             </a>
             <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">
                 <svg data-ic="sun" class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -117,7 +128,7 @@
                     <h1 class="h1 mt-2 pop" style="animation-delay:.18s">We're polishing things up. <span class="hl">Back shortly.</span></h1>
                     <p class="lead mx-auto mt-3 pop" style="animation-delay:.26s">This website is temporarily down while we make improvements. Thanks for your patience — everything will be faster and better when we return.</p>
                     <div class="indeterminate max-w-md mx-auto mt-7 pop" style="animation-delay:.34s" role="progressbar" aria-label="Maintenance in progress"><span></span></div>
-                    <div data-maint-countdown data-eta="" class="hidden flex justify-center gap-3 mt-7">
+                    <div data-maint-countdown data-eta="{{ $eta && $eta->isFuture() ? $eta->toIso8601String() : '' }}" class="hidden flex justify-center gap-3 mt-7">
                         <div class="count-box"><b data-maint-days>0</b><span>Days</span></div>
                         <div class="count-box"><b data-maint-hours>0</b><span>Hours</span></div>
                         <div class="count-box"><b data-maint-minutes>0</b><span>Min</span></div>
@@ -128,15 +139,24 @@
                         <div class="step"><span class="dot"></span>Optimizing performance</div>
                         <div class="step"><span class="dot"></span>Running final checks</div>
                     </div>
-                    <div class="flex flex-wrap gap-3 justify-center mt-8 pop" style="animation-delay:.5s"><a class="btn btn-primary" href="mailto:faisal.alam.dev@gmail.com?subject=Maintenance%20notification">Email me</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/8801624823163">WhatsApp</a></div>
-                    <p class="text-sm text-muted mt-6">Urgent? <a class="text-brand hover:underline" href="tel:+8801624823163">+880 1624 823163</a></p>
+                    <div class="flex flex-wrap gap-3 justify-center mt-8 pop" style="animation-delay:.5s">
+                        @if ($site['email'])
+                            <a class="btn btn-primary" href="mailto:{{ $site['email'] }}?subject=Maintenance%20notification">Email me</a>
+                        @endif
+                        @if ($site['whatsappUrl'])
+                            <a class="btn btn-ghost" target="_blank" rel="noopener" href="{{ $site['whatsappUrl'] }}">WhatsApp</a>
+                        @endif
+                    </div>
+                    @if ($site['phone'])
+                        <p class="text-sm text-muted mt-6">Urgent? <a class="text-brand hover:underline" href="{{ $site['phoneHref'] }}">{{ $site['phone'] }}</a></p>
+                    @endif
                 </div>
             </div>
         </main>
 
         <footer class="flex items-center justify-center gap-2 text-sm text-muted pb-6">
             <img src="{{ asset('assets/frontend/images/logo-icon.png') }}" alt="" class="w-8 h-8 rounded-md">
-            © {{ date('Y') }} Faisal Alam
+            © {{ date('Y') }} {{ $ownerName }}
         </footer>
 
     </div>

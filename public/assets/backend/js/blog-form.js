@@ -1,9 +1,8 @@
 /* Add / edit blog post with block editor */
 (function () {
   const { $, $$, esc, setErr, clearErrs, slugify, readImage, dropzone, confirmDelete, toast, img } = UI;
-  const id = new URLSearchParams(location.search).get('id');
-  const item = id ? Store.get('posts', id) : null; const f = UI.form($('#postForm'));
-  if (id && !item) { UI.alert({ icon: 'error', title: 'Post not found', confirmButtonText: 'Back to posts' }).then(() => location.href = 'blog.html'); return; }
+  const item = Store.item(); const f = UI.form($('#postForm'));
+  const listUrl = Store.url('blog.index');
   $('#pageTitle').textContent = item ? 'Edit post' : 'New post'; document.title = (item ? 'Edit' : 'New') + ' post — Admin';
   let image = item ? item.image : '', slugTouched = !!item;
   const dzErr = (m) => { const e = $('#dzErr'); e.textContent = m; e.classList.toggle('show', !!m); };
@@ -35,20 +34,26 @@
   else { f.date.value = new Date().toLocaleString('en', { month: 'short', year: 'numeric' }); f.read.value = '3 min'; }
   f.title.addEventListener('input', () => { if (!slugTouched) f.slug.value = slugify(f.title.value); }); f.slug.addEventListener('input', () => slugTouched = true);
 
-  f.addEventListener('submit', (e) => {
+  f.addEventListener('submit', async (e) => {
     e.preventDefault(); clearErrs(f); let ok = true; const bad = (el, m) => { setErr(el, m); ok = false; }; const v = (k) => f[k].value.trim();
     f.slug.value = slugify(v('slug') || v('title'));
     if (!v('title')) bad(f.title, 'Title is required.');
-    if (!f.slug.value) bad(f.slug, 'Slug is required.'); else if (Store.all('posts').some(p => p.slug === f.slug.value && p.id !== (item && item.id))) bad(f.slug, 'This slug is already used.');
+    if (!f.slug.value) bad(f.slug, 'Slug is required.'); else if (Store.all('posts').some(p => p.slug === f.slug.value && String(p.id) !== String(item && item.id))) bad(f.slug, 'This slug is already used.');
     if (!v('kind')) bad(f.kind, 'Type is required.');
     if (!v('excerpt')) bad(f.excerpt, 'Excerpt is required.');
     const body = $$('.block-card', wrap).map(d => { const t = $('select', d).value, raw = $('textarea', d).value.trim(); return { t, c: t === 'ul' ? raw.split('\n').map(x => x.trim()).filter(Boolean) : raw }; }).filter(b => Array.isArray(b.c) ? b.c.length : b.c);
     if (!body.length) { UI.toast('error', 'Add at least one content block'); ok = false; }
     if (!ok) { ($('.invalid', f) || $('#dzErr')).scrollIntoView({ behavior: 'smooth', block: 'center' }); return UI.toast('error', 'Please fix the highlighted fields'); }
     const data = { title: v('title'), slug: f.slug.value, kind: v('kind'), date: v('date'), read: v('read'), excerpt: v('excerpt'), status: f.status.value, image, body };
-    const saved = item ? Store.update('posts', item.id, data) : Store.add('posts', data); if (!saved) return;
-    toast('success', item ? 'Post updated' : 'Post created'); setTimeout(() => location.href = 'blog.html', 800);
+    try {
+      const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => item ? Store.update('posts', item.id, data) : Store.add('posts', data));
+      toast('success', r.message); setTimeout(() => location.href = listUrl, 800);
+    } catch (err) { UI.serverErrors(f, err); }
   });
   const del = $('#deleteBtn');
-  if (item) del.addEventListener('click', async () => { if (await confirmDelete(item.title)) { Store.remove('posts', item.id); toast('success', 'Post deleted'); setTimeout(() => location.href = 'blog.html', 700); } }); else del.remove();
+  if (item) del.addEventListener('click', async () => {
+    if (await confirmDelete(item.title)) {
+      try { const r = await Store.remove('posts', item.id); toast('success', r.message); setTimeout(() => location.href = listUrl, 700); } catch (err) { toast('error', err.message); }
+    }
+  }); else del.remove();
 })();

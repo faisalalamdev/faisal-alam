@@ -29,6 +29,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->put('admin_signed_in_at', now()->toIso8601String());
 
         return redirect()->intended(route('admin.dashboard', absolute: false));
     }
