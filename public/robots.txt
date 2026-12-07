@@ -1,6 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /admin/
-Allow: /
-
-# XML sitemap is served at /sitemap.xml

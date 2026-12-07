@@ -64,7 +64,7 @@ class SettingController extends Controller
         $request->validate(['image' => ['required', 'string']]);
 
         $types = $key === 'favicon' ? MediaUploader::ICON_TYPES : MediaUploader::IMAGE_TYPES;
-        $path = $this->uploader->image($request->input('image'), Setting::get($key), self::BRANDING[$key]['folder'], 'image', self::BRANDING[$key]['max'], $types);
+        $path = $this->uploader->image($request->input('image'), Setting::get($key), self::BRANDING[$key]['folder'], 'image', self::BRANDING[$key]['max'], $types, webp: $key !== 'favicon');
 
         Setting::putMany([$key => $path]);
 

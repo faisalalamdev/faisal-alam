@@ -1,7 +1,7 @@
 @extends('frontend.dashboard')
 @php
     $ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'];
-    $projectImage = $project->image ? asset($project->image) : asset('assets/frontend/images/profile.png');
+    $projectImage = $project->image ? asset($project->image) : asset('assets/frontend/images/profile.jpg');
 @endphp
 @section('frontend_title', $project->title . ' | ' . $ownerName)
 @section('frontend_description', \Illuminate\Support\Str::limit($project->summary, 160))
@@ -69,7 +69,7 @@
                     <div class="shot-bar"><i></i><i></i><i></i><span>{{ $project->host() }}</span></div>
                     <div class="shot-view tall">
                         @if ($project->image)
-                            <img src="{{ asset($project->image) }}" alt="{{ $project->title }} full page preview" loading="lazy">
+                            <img {!! \App\Services\MediaUploader::responsiveAttributes($project->image, '(min-width: 1024px) 760px, 100vw') !!} alt="{{ $project->title }} full page preview" width="900" height="2700" loading="lazy" decoding="async">
                             <span class="shot-hint">hover to scroll ↓</span>
                         @else
                             <div class="shot-ph" role="img" aria-label="{{ $project->title }} preview coming soon">

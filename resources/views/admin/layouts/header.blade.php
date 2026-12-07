@@ -1,14 +1,14 @@
 <header id="topbar">
     <div class="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3"><button type="button" id="sbToggle" class="icon-btn lg:hidden" aria-label="Menu"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div class="flex items-center gap-3 min-w-0"><button type="button" id="sbToggle" class="icon-btn lg:hidden" aria-label="Menu"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
                 </svg></button>
-            <div>
+            <div class="min-w-0">
                 <p class="text-xs text-muted leading-none">Admin</p>
-                <h1 class="font-semibold leading-tight">@yield('admin_page_title', 'Dashboard')</h1>
+                <h1 class="font-semibold leading-tight truncate">@yield('admin_page_title', 'Dashboard')</h1>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm hidden sm:inline-flex"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9" />
                 </svg> View site</a>

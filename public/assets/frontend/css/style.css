@@ -107,8 +107,11 @@ a.card:hover, .card.hoverable:hover { border-color: rgb(var(--brand) / .5); box-
   radial-gradient(rgb(var(--brand) / .10) 1px, transparent 1px) 0 0 / 22px 22px; }
 .photo-frame { padding: 6px; border-radius: 1.4rem; background: linear-gradient(135deg, rgb(var(--brand)), rgb(var(--violet)) 50%, rgb(var(--peach))); box-shadow: 0 24px 50px -24px rgb(var(--brand) / .6); }
 .photo-frame img { border-radius: 1.1rem; display: block; }
+.photo-frame picture { display: block; }
 .float-badge { position: absolute; font-size: .75rem; font-weight: 600; padding: .35rem .8rem; border-radius: 9999px; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); box-shadow: 0 8px 20px -10px rgb(0 0 0 / .35); white-space: nowrap; }
 .float-badge.b1 { left: -1.2rem; top: 2rem; color: rgb(var(--brand)); } .float-badge.b2 { right: -1rem; top: 45%; color: rgb(var(--brand2)); } .float-badge.b3 { left: -.6rem; bottom: 2.2rem; color: rgb(var(--mint)); }
+/* Light mode: slightly deeper badge text so it meets WCAG AA contrast on white. */
+html:not(.dark) .float-badge.b2 { color: #b04a1f; } html:not(.dark) .float-badge.b3 { color: #1e7d62; }
 
 /* section bands */
 .band { background: rgb(var(--tint1)); border-block: 1px solid rgb(var(--line) / .7); }

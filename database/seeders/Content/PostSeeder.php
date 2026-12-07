@@ -29,7 +29,7 @@ class PostSeeder extends Seeder
                 'kind' => 'Guide',
                 'date_label' => 'Oct 2026',
                 'read_time' => '4 min',
-                'image' => 'assets/frontend/images/blog/sslcommerz.jpg',
+                'image' => 'assets/frontend/images/blog/sslcommerz.webp',
                 'excerpt' => 'The success redirect is not proof of payment. Here is the verification flow I follow before marking an order as paid.',
                 'body' => [
                     [
@@ -98,7 +98,7 @@ class PostSeeder extends Seeder
                 'kind' => 'Guide',
                 'date_label' => 'Oct 2026',
                 'read_time' => '4 min',
-                'image' => 'assets/frontend/images/blog/apis.jpg',
+                'image' => 'assets/frontend/images/blog/apis.webp',
                 'excerpt' => 'Timeouts, retries and caching: three small decisions that make external API integrations dependable.',
                 'body' => [
                     [
@@ -147,7 +147,7 @@ class PostSeeder extends Seeder
                 'kind' => 'Case study',
                 'date_label' => 'Sep 2026',
                 'read_time' => '3 min',
-                'image' => 'assets/frontend/images/blog/case-consultancy.jpg',
+                'image' => 'assets/frontend/images/blog/case-consultancy.webp',
                 'excerpt' => 'How I approach a consultancy website like Euro Link: structure the journey first, then design and build.',
                 'body' => [
                     [
@@ -193,7 +193,7 @@ class PostSeeder extends Seeder
                 'kind' => 'Checklist',
                 'date_label' => 'Aug 2026',
                 'read_time' => '3 min',
-                'image' => 'assets/frontend/images/blog/checklist.jpg',
+                'image' => 'assets/frontend/images/blog/checklist.webp',
                 'excerpt' => 'The checks I run on every project before the client sees it, from forms and payments to hosting.',
                 'body' => [
                     [

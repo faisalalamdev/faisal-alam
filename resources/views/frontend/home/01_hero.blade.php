@@ -42,7 +42,10 @@
         <div class="reveal flex md:justify-end" style="--d:120ms">
             <div class="relative w-fit mx-auto">
                 <div class="photo-frame">
-                    <img src="{{ asset('assets/frontend/images/profile.png') }}" width="226" height="283" alt="{{ \Illuminate\Support\Str::before($site['siteTitle'], ' —') }}" class="w-52 sm:w-56 object-cover">
+                    <picture>
+                        <source type="image/webp" srcset="{{ asset('assets/frontend/images/profile.webp') }}">
+                        <img src="{{ asset('assets/frontend/images/profile.jpg') }}" width="226" height="283" alt="{{ \Illuminate\Support\Str::before($site['siteTitle'], ' —') }}" class="w-52 sm:w-56 object-cover" fetchpriority="high" decoding="async">
+                    </picture>
                 </div>
                 <span class="float-badge b1">Laravel</span>
                 <span class="float-badge b2">WordPress</span>

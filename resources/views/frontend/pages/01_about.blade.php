@@ -16,7 +16,10 @@
         <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-[auto_1fr] gap-10 items-start">
             <div class="reveal">
                 <div class="photo-frame w-fit mx-auto md:mx-0">
-                    <img src="{{ asset('assets/frontend/images/profile.png') }}" alt="{{ $ownerName }}" width="226" height="283" class="w-52 object-cover">
+                    <picture>
+                        <source type="image/webp" srcset="{{ asset('assets/frontend/images/profile.webp') }}">
+                        <img src="{{ asset('assets/frontend/images/profile.jpg') }}" alt="{{ $ownerName }}" width="226" height="283" class="w-52 object-cover" fetchpriority="high" decoding="async">
+                    </picture>
                 </div>
                 <div class="card p-4 mt-4 text-sm space-y-1.5 max-w-[16.5rem]">
                     @if ($site['location'])

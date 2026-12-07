@@ -3,7 +3,7 @@
     <div class="max-w-6xl mx-auto px-5 py-6 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-muted">
 
         <p class="flex items-center gap-2">
-            <img src="{{ asset('assets/frontend/images/logo-icon.png') }}" alt="" class="w-8 h-8 rounded-md">
+            <img src="{{ asset('assets/frontend/images/logo-icon-64.png') }}" alt="" width="32" height="32" class="w-8 h-8 rounded-md" loading="lazy" decoding="async">
             © {{ date('Y') }} {{ \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'] }} · {{ \Illuminate\Support\Str::after($site['siteTitle'], '— ') ?: $site['tagline'] }}
         </p>
 

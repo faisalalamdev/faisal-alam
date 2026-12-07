@@ -181,3 +181,6 @@ body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-size: 15px; line
 .an-more:hover { text-decoration: underline; }
 .an-empty { padding: 1.5rem 0; text-align: center; color: rgb(var(--muted)); font-size: .85rem; }
 .an-chart { position: relative; height: 340px; }
+
+/* Grid cards may shrink below their content width on small screens (charts and tables scroll inside instead of widening the page). */
+.grid > .card { min-width: 0; }

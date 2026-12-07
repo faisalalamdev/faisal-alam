@@ -1,7 +1,7 @@
 @extends('frontend.dashboard')
 @php
     $ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'];
-    $postImage = $post->image ? asset($post->image) : asset('assets/frontend/images/profile.png');
+    $postImage = $post->image ? asset($post->image) : asset('assets/frontend/images/profile.jpg');
 @endphp
 @section('frontend_title', $post->title . ' | ' . $ownerName)
 @section('frontend_description', \Illuminate\Support\Str::limit($post->excerpt, 160))
@@ -68,7 +68,7 @@
 
             <h1 class="h1">{{ $post->title }}</h1>
 
-            <img class="reveal w-full rounded-3xl border border-line mt-10 aspect-[16/8] object-cover" src="{{ $postImage }}" alt="{{ $post->title }}">
+            <img class="reveal w-full rounded-3xl border border-line mt-10 aspect-[16/8] object-cover" {!! \App\Services\MediaUploader::responsiveAttributes($post->image ?: 'assets/frontend/images/profile.jpg', '(min-width: 1024px) 1024px, 100vw') !!} alt="{{ $post->title }}" width="1200" height="600" fetchpriority="high" decoding="async">
 
             <article class="prose reveal mt-10 max-w-2xl mx-auto">
                 @foreach ($post->body ?? [] as $block)

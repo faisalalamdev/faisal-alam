@@ -36,8 +36,14 @@ it('protects the clear cache and analytics pages', function () {
 });
 
 it('records visits and page views from real browsers', function () {
-    $this->withHeaders(['User-Agent' => BROWSER_UA, 'Referer' => 'https://www.google.com/', 'CF-IPCountry' => 'BD'])->get('/')->assertOk();
-    $this->withHeaders(['User-Agent' => BROWSER_UA])->get('/about')->assertOk();
+    $first = $this->withHeaders(['User-Agent' => BROWSER_UA, 'Referer' => 'https://www.google.com/', 'CF-IPCountry' => 'BD'])->get('/')->assertOk();
+
+    // A browser sends its session and visitor cookies back on the next page.
+    $session = $first->getCookie(config('session.cookie'), false)->getValue();
+    $this->withHeaders(['User-Agent' => BROWSER_UA])
+        ->withUnencryptedCookie(config('session.cookie'), $session)
+        ->withUnencryptedCookie('fa_vid', $first->getCookie('fa_vid', false)->getValue())
+        ->get('/about')->assertOk();
 
     $visit = AnalyticsVisit::query()->sole();
 

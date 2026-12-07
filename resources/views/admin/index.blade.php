@@ -122,5 +122,5 @@
 @endsection
 
 @push('admin_scripts')
-    <script src="{{ asset('assets/backend/js/dashboard.js') }}"></script>
+    <script src="@versioned('assets/backend/js/dashboard.js')"></script>
 @endpush

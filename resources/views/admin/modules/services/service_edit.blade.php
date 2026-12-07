@@ -8,5 +8,5 @@
 @endsection
 
 @push('admin_scripts')
-    <script src="{{ asset('assets/backend/js/service-form.js') }}"></script>
+    <script src="@versioned('assets/backend/js/service-form.js')"></script>
 @endpush

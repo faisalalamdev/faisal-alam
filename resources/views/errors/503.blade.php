@@ -27,19 +27,16 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/frontend/images/favicon-16.png') }}">
     @endif
     <link rel="apple-touch-icon" href="{{ asset('assets/frontend/images/apple-touch-icon.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="{{ asset('assets/frontend/js/tailwind.config.js') }}"></script>
-
-    <link rel="stylesheet" href="{{ asset('assets/frontend/css/style.css') }}">
+    <link rel="stylesheet" href="@versioned('assets/frontend/css/style.css')">
+    {{-- Tailwind utilities load after the theme CSS, the same order the Tailwind CDN used --}}
+    <link rel="stylesheet" href="@versioned('assets/frontend/css/tailwind.css')">
 
     <script>
         window.SITE = {!! json_encode(['email' => $site['email'], 'phone' => $site['phone'], 'theme' => $site['defaultTheme'] ?: 'light'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};
     </script>
-    <script src="{{ asset('assets/frontend/js/layout.js') }}"></script>
+    <script src="@versioned('assets/frontend/js/layout.js')"></script>
 </head>
 
 <body class="font-sans" data-maint-poll>
@@ -48,8 +45,8 @@
 
         <header class="max-w-6xl w-full mx-auto px-5 h-16 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ $site['siteTitle'] }} — Home">
-                <img src="{{ $site['logoLightUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-light h-14 w-auto">
-                <img src="{{ $site['logoDarkUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-dark h-14 w-auto">
+                <img src="{{ $site['logoLightUrl'] }}" {!! $site['logoLightSize'] !!} alt="{{ $site['siteTitle'] }}" class="logo-light h-14 w-auto">
+                <img src="{{ $site['logoDarkUrl'] }}" {!! $site['logoDarkSize'] !!} alt="{{ $site['siteTitle'] }}" class="logo-dark h-14 w-auto">
             </a>
             <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">
                 <svg data-ic="sun" class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -155,13 +152,13 @@
         </main>
 
         <footer class="flex items-center justify-center gap-2 text-sm text-muted pb-6">
-            <img src="{{ asset('assets/frontend/images/logo-icon.png') }}" alt="" class="w-8 h-8 rounded-md">
+            <img src="{{ asset('assets/frontend/images/logo-icon-64.png') }}" alt="" width="32" height="32" class="w-8 h-8 rounded-md" loading="lazy" decoding="async">
             © {{ date('Y') }} {{ $ownerName }}
         </footer>
 
     </div>
 
-    <script src="{{ asset('assets/frontend/js/pages.js') }}"></script>
+    <script src="@versioned('assets/frontend/js/pages.js')"></script>
 
 </body>
 

@@ -21,7 +21,7 @@
                 @forelse ($posts as $post)
                     <a href="{{ route('blog.show', $post->slug) }}" class="card spot group block reveal {{ $loop->first ? 'md:col-span-2 md:grid md:grid-cols-2' : '' }}" style="--d:{{ ($loop->index % 2) * 90 }}ms">
                         <div class="overflow-hidden {{ $loop->first ? 'h-full' : '' }}">
-                            <img class="w-full {{ $loop->first ? 'h-full object-cover' : 'aspect-[16/9] object-cover' }} group-hover:scale-105 transition duration-700" src="{{ $post->image ? asset($post->image) : asset('assets/frontend/images/profile.png') }}" alt="{{ $post->title }}" loading="lazy">
+                            <img class="w-full {{ $loop->first ? 'h-full object-cover' : 'aspect-[16/9] object-cover' }} group-hover:scale-105 transition duration-700" {!! \App\Services\MediaUploader::responsiveAttributes($post->image ?: 'assets/frontend/images/profile.jpg', '(min-width: 768px) 560px, 100vw') !!} alt="{{ $post->title }}" width="1200" height="700" {!! $loop->first ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async">
                         </div>
                         <div class="p-7 flex flex-col justify-center">
                             <div class="flex items-center gap-3 mb-3">

@@ -192,7 +192,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'B2B / Electronics',
                 'role' => 'Laravel development',
                 'url' => 'https://hknextgenint.com',
-                'image' => 'assets/frontend/images/projects/hknextgen.jpg',
+                'image' => 'assets/frontend/images/projects/hknextgen.webp',
                 'summary' => 'B2B website for a Hong Kong supplier of semiconductors, electronic components, IT products and test equipment.',
                 'description' => 'A B2B website for a Hong Kong supplier of semiconductors, electronic components, IT products and test equipment, with product-category and brand catalogs, industries served and sales inquiry contacts.',
                 'features' => [
@@ -261,7 +261,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Finance & Training',
                 'role' => 'Laravel development',
                 'url' => 'https://finactadvisory.com',
-                'image' => 'assets/frontend/images/projects/finact.jpg',
+                'image' => 'assets/frontend/images/projects/finact.webp',
                 'summary' => 'Website for an accounting, tax, VAT and financial advisory firm with a professional academy and consultation requests.',
                 'description' => 'A website for an accounting, tax, VAT and financial advisory firm, with service pages, a professional academy, a book store section, consultation requests, testimonials and a blog.',
                 'features' => [
@@ -361,7 +361,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Education Consultancy',
                 'role' => 'Laravel development',
                 'url' => 'https://eurolinkbd.com',
-                'image' => 'assets/frontend/images/projects/eurolink.jpg',
+                'image' => 'assets/frontend/images/projects/eurolink.webp',
                 'summary' => 'Study-abroad consultancy website with destinations, partner universities, scholarships, events and fee payment pages.',
                 'description' => 'A study-abroad consultancy website covering six destination countries, partner universities, scholarships, intakes, events and success stories, with exam and visa fee payment pages and a blog.',
                 'features' => [
@@ -503,7 +503,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Travel',
                 'role' => 'Laravel development',
                 'url' => 'https://triptravello.com',
-                'image' => 'assets/frontend/images/projects/triptravello.jpg',
+                'image' => 'assets/frontend/images/projects/triptravello.webp',
                 'summary' => 'Travel platform with flight, hotel and visa search, customer accounts, and Hajj, Umrah and tour packages.',
                 'description' => 'A travel services platform with flight search (one-way or round-trip, cabin class), hotel search, visa search, customer registration and login, and Hajj, Umrah and tour package pages.',
                 'features' => [
@@ -641,7 +641,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'IT Services',
                 'role' => 'Development & deployment',
                 'url' => 'https://web.nebulaitbd.com',
-                'image' => 'assets/frontend/images/projects/nebula-web.jpg',
+                'image' => 'assets/frontend/images/projects/nebula-web.webp',
                 'summary' => 'Responsive IT services website showcasing web development, digital marketing, IT consulting and technology solutions.',
                 'description' => 'A responsive WordPress website for an IT services company, showcasing web development, digital marketing, IT consulting and technology solutions.',
                 'features' => [
@@ -665,7 +665,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Creative Services',
                 'role' => 'Development & deployment',
                 'url' => 'https://nebulaclippingpath.com',
-                'image' => 'assets/frontend/images/projects/nebula-clipping.jpg',
+                'image' => 'assets/frontend/images/projects/nebula-clipping.webp',
                 'summary' => 'WordPress website presenting photo editing, image retouching and clipping path services.',
                 'description' => 'A WordPress website presenting photo editing, image retouching and clipping path services to international customers.',
                 'features' => [
@@ -689,7 +689,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Fashion',
                 'role' => 'Development & deployment',
                 'url' => 'https://azwajunfashion.com',
-                'image' => 'assets/frontend/images/projects/azwajun.jpg',
+                'image' => 'assets/frontend/images/projects/azwajun.webp',
                 'summary' => 'Fashion website showcasing clothing collections and product information with a responsive browsing experience.',
                 'description' => 'A fashion website showcasing clothing collections and product information, built for a smooth browsing experience on every device.',
                 'features' => [
@@ -713,7 +713,7 @@ class ProjectSeeder extends Seeder
                 'industry' => 'Education Consultancy',
                 'role' => 'Development & deployment',
                 'url' => 'https://studynewzealand.net',
-                'image' => 'assets/frontend/images/projects/studynz.jpg',
+                'image' => 'assets/frontend/images/projects/studynz.webp',
                 'summary' => 'International education consultancy website presenting study opportunities and guidance for prospective students.',
                 'description' => 'An international education consultancy website presenting study opportunities in New Zealand and practical guidance for prospective students.',
                 'features' => [

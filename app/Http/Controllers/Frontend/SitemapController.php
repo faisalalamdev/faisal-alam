@@ -42,4 +42,22 @@ class SitemapController extends Controller
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
+
+    /**
+     * robots.txt with the absolute sitemap URL for the current domain.
+     */
+    public function robots(): Response
+    {
+        $lines = [
+            'User-agent: *',
+            'Disallow: /admin',
+            'Disallow: /admin/',
+            'Disallow: /analytics/',
+            'Allow: /',
+            '',
+            'Sitemap: '.route('sitemap'),
+        ];
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
 }

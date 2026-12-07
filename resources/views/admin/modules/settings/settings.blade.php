@@ -39,5 +39,5 @@
 @endsection
 
 @push('admin_scripts')
-    <script src="{{ asset('assets/backend/js/settings.js') }}"></script>
+    <script src="@versioned('assets/backend/js/settings.js')"></script>
 @endpush

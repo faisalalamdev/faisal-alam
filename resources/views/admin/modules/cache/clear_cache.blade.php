@@ -78,5 +78,5 @@
 @endsection
 
 @push('admin_scripts')
-    <script src="{{ asset('assets/backend/js/cache.js') }}"></script>
+    <script src="@versioned('assets/backend/js/cache.js')"></script>
 @endpush

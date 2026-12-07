@@ -9,7 +9,7 @@
     @php
         $metaTitle = html_entity_decode(trim($__env->yieldContent('frontend_title')), ENT_QUOTES | ENT_HTML5) ?: $site['siteTitle'];
         $metaDescription = html_entity_decode(trim($__env->yieldContent('frontend_description')), ENT_QUOTES | ENT_HTML5) ?: $site['metaDescription'];
-        $metaImage = html_entity_decode(trim($__env->yieldContent('frontend_image')), ENT_QUOTES | ENT_HTML5) ?: asset('assets/frontend/images/profile.png');
+        $metaImage = html_entity_decode(trim($__env->yieldContent('frontend_image')), ENT_QUOTES | ENT_HTML5) ?: asset('assets/frontend/images/profile.jpg');
         $canonical = html_entity_decode(trim($__env->yieldContent('frontend_canonical')), ENT_QUOTES | ENT_HTML5) ?: url()->current();
         $siteName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'];
         $socialLinks = array_values(array_filter([$site['github'], $site['linkedin'], $site['facebook'], $site['twitter'], $site['website']]));
@@ -33,7 +33,7 @@
                     'url' => url('/'),
                     'email' => $site['email'] ? 'mailto:' . $site['email'] : null,
                     'telephone' => $site['phone'] ?: null,
-                    'image' => asset('assets/frontend/images/profile.png'),
+                    'image' => asset('assets/frontend/images/profile.jpg'),
                     'address' => $site['location'] ? ['@type' => 'PostalAddress', 'addressLocality' => $site['location']] : null,
                     'sameAs' => $socialLinks ?: null,
                 ]),
@@ -84,19 +84,16 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/frontend/images/favicon-16.png') }}">
     @endif
     <link rel="apple-touch-icon" href="{{ asset('assets/frontend/images/apple-touch-icon.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="{{ asset('assets/frontend/js/tailwind.config.js') }}"></script>
-
-    <link rel="stylesheet" href="{{ asset('assets/frontend/css/style.css') }}">
+    <link rel="stylesheet" href="@versioned('assets/frontend/css/style.css')">
+    {{-- Tailwind utilities load after the theme CSS, the same order the Tailwind CDN used --}}
+    <link rel="stylesheet" href="@versioned('assets/frontend/css/tailwind.css')">
 
     <script>
         window.SITE = {!! json_encode($siteConfig, $jsonFlags) !!};
     </script>
-    <script src="{{ asset('assets/frontend/js/layout.js') }}"></script>
+    <script src="@versioned('assets/frontend/js/layout.js')"></script>
 
     <script type="application/ld+json">{!! json_encode($siteSchema, $jsonFlags) !!}</script>
     @stack('frontend_schema')
@@ -114,8 +111,8 @@
 
     @include('frontend.layouts.footer')
 
-    <script src="{{ asset('assets/frontend/js/main.js') }}"></script>
-    <script src="{{ asset('assets/frontend/js/pages.js') }}"></script>
+    <script src="@versioned('assets/frontend/js/main.js')"></script>
+    <script src="@versioned('assets/frontend/js/pages.js')"></script>
 
 </body>
 

@@ -18,17 +18,15 @@
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/backend/images/favicon-32.png') }}">
     @endif
     <link rel="apple-touch-icon" href="{{ asset('assets/backend/images/apple-touch-icon.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="{{ asset('assets/backend/js/tailwind.config.js') }}"></script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/backend/css/admin.css') }}">
+    <link rel="stylesheet" href="@versioned('assets/backend/css/admin.css')">
+    {{-- Tailwind utilities load after the theme CSS, the same order the Tailwind CDN used --}}
+    <link rel="stylesheet" href="@versioned('assets/backend/css/tailwind.css')">
 
-    <script src="{{ asset('assets/backend/js/boot.js') }}"></script>
+    <script src="@versioned('assets/backend/js/boot.js')"></script>
 </head>
 
 <body class="font-sans">
@@ -119,9 +117,9 @@
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-    <script src="{{ asset('assets/backend/js/admin-config.js') }}"></script>
-    <script src="{{ asset('assets/backend/js/store.js') }}"></script>
-    <script src="{{ asset('assets/backend/js/admin.js') }}"></script>
+    <script src="@versioned('assets/backend/js/admin-config.js')"></script>
+    <script src="@versioned('assets/backend/js/store.js')"></script>
+    <script src="@versioned('assets/backend/js/admin.js')"></script>
 
     @if (session('status'))
         <script>

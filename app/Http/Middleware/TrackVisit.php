@@ -40,12 +40,32 @@ class TrackVisit
                 $response->headers->setCookie(Cookie::make(self::VISITOR_COOKIE, $visitorId, 60 * 24 * 365, null, null, $request->isSecure(), true, false, 'Lax'));
             }
 
-            $this->record($request, $visitorId);
+            // The rows are written in terminate(), after the response has been sent to the browser,
+            // so tracking never slows the page down.
+$request->attributes->set(self::VISITOR_COOKIE, [$visitorId, $request->session()->getId()]);
         } catch (Throwable $e) {
             report($e);
         }
 
         return $response;
+    }
+
+    /**
+     * Runs after the response has been sent (terminable middleware).
+     */
+    public function terminate(Request $request, Response $response): void
+    {
+        [$visitorId, $sessionId] = $request->attributes->get(self::VISITOR_COOKIE) ?? [null, null];
+
+        if (! is_string($visitorId) || ! is_string($sessionId)) {
+            return;
+        }
+
+        try {
+            $this->record($request, $visitorId, $sessionId);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     private function shouldTrack(Request $request, Response $response): bool
@@ -59,10 +79,10 @@ class TrackVisit
             && ! $this->detector->isBot($request);
     }
 
-    private function record(Request $request, string $visitorId): void
+    private function record(Request $request, string $visitorId, string $sessionId): void
     {
         $now = now();
-        $sessionKey = hash('sha256', $request->session()->getId());
+        $sessionKey = hash('sha256', $sessionId);
         $path = '/'.ltrim(substr($request->path(), 0, 250), '/');
 
         $visit = AnalyticsVisit::query()

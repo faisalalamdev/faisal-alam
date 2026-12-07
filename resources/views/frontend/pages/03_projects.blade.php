@@ -46,7 +46,7 @@
                                 <div class="shot-bar"><i></i><i></i><i></i><span>{{ $project->host() }}</span></div>
                                 <div class="shot-view">
                                 @if ($project->image)
-                                    <img src="{{ asset($project->image) }}" alt="{{ $project->title }} website preview" loading="lazy">
+                                    <img {!! \App\Services\MediaUploader::responsiveAttributes($project->image, '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw') !!} alt="{{ $project->title }} website preview" width="900" height="2700" loading="lazy" decoding="async">
                                     <span class="shot-hint">hover to scroll ↓</span>
                                 @else
                                     <div class="shot-ph" role="img" aria-label="{{ $project->title }} preview coming soon">

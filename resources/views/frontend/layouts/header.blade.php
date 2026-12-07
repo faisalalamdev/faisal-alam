@@ -3,8 +3,8 @@
     <nav aria-label="Main" class="max-w-6xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
 
         <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ $site['siteTitle'] }} — Home">
-            <img src="{{ $site['logoLightUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-light h-11 sm:h-16 w-auto">
-            <img src="{{ $site['logoDarkUrl'] }}" alt="{{ $site['siteTitle'] }}" class="logo-dark h-11 sm:h-16 w-auto">
+            <img src="{{ $site['logoLightUrl'] }}" {!! $site['logoLightSize'] !!} alt="{{ $site['siteTitle'] }}" class="logo-light h-11 sm:h-16 w-auto">
+            <img src="{{ $site['logoDarkUrl'] }}" {!! $site['logoDarkSize'] !!} alt="{{ $site['siteTitle'] }}" class="logo-dark h-11 sm:h-16 w-auto">
         </a>
 
         <div class="hidden lg:flex items-center gap-1">

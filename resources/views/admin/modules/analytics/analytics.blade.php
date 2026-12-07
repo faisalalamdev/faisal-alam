@@ -102,5 +102,5 @@
 
 @push('admin_scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-    <script src="{{ asset('assets/backend/js/analytics.js') }}"></script>
+    <script src="@versioned('assets/backend/js/analytics.js')"></script>
 @endpush

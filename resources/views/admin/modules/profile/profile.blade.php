@@ -23,5 +23,5 @@
 @endsection
 
 @push('admin_scripts')
-    <script src="{{ asset('assets/backend/js/profile.js') }}"></script>
+    <script src="@versioned('assets/backend/js/profile.js')"></script>
 @endpush
