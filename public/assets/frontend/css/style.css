@@ -184,3 +184,19 @@ footer.site-footer::before { content: ''; position: absolute; left: 0; right: 0;
 .logo-dark{display:none}
 .dark .logo-light{display:none}
 .dark .logo-dark{display:inline-block}
+
+/* Project preview placeholder (shown until a screenshot is uploaded in the admin panel) */
+.shot-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; padding: 1rem; text-align: center;
+  background: radial-gradient(120% 90% at 0% 0%, rgb(var(--brand) / .14), transparent 60%), radial-gradient(100% 80% at 100% 100%, rgb(var(--brand2) / .14), transparent 60%), rgb(var(--surface2));
+  background-image: radial-gradient(120% 90% at 0% 0%, rgb(var(--brand) / .14), transparent 60%), radial-gradient(100% 80% at 100% 100%, rgb(var(--brand2) / .14), transparent 60%), radial-gradient(rgb(var(--line)) 1px, transparent 1px);
+  background-size: auto, auto, 18px 18px; }
+.shot-ph-mark { width: 3.4rem; height: 3.4rem; border-radius: 1rem; display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; color: rgb(var(--brand)); background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); box-shadow: 0 10px 24px -14px rgb(var(--brand) / .6); }
+.shot-ph-title { font-weight: 600; font-size: .95rem; color: rgb(var(--ink)); max-width: 90%; }
+.shot-ph-note { font: 500 .66rem 'JetBrains Mono', monospace; color: rgb(var(--muted)); padding: .15rem .6rem; border-radius: 9999px; background: rgb(var(--bg) / .75); border: 1px dashed rgb(var(--line)); }
+.shot-view.tall .shot-ph-mark { width: 4.5rem; height: 4.5rem; font-size: 1.5rem; }
+
+/* Project cards: the title link covers the whole card; the live-site link sits above it */
+.card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.card-link:focus-visible { outline: none; } article:has(.card-link:focus-visible) { outline: 2px solid rgb(var(--brand)); outline-offset: 3px; }
+.card-live { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; font: 500 .72rem 'JetBrains Mono', monospace; color: rgb(var(--muted)); transition: color .2s; }
+.card-live:hover { color: rgb(var(--brand)); text-decoration: underline; }

@@ -40,6 +40,24 @@ class Project extends Model
     }
 
     /**
+     * Two-letter monogram for the preview placeholder, e.g. "Euro Link" → "EL", "NebStock" → "NE".
+     */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/', trim((string) preg_replace('/[^\pL\pN ]+/u', ' ', (string) $this->title))) ?: [];
+        $words = array_values(array_filter($words, fn ($word) => $word !== ''));
+
+        if ($words === []) {
+            return '•';
+        }
+
+        $first = mb_substr($words[0], 0, 1);
+        $second = count($words) > 1 ? mb_substr(end($words), 0, 1) : mb_substr($words[0], 1, 1);
+
+        return mb_strtoupper($first.$second);
+    }
+
+    /**
      * The live site host without scheme, e.g. "example.com".
      */
     public function host(): string

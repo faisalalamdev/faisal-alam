@@ -40,13 +40,21 @@
             <div data-projects-grid class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 @foreach ($projects as $project)
-                    <a href="{{ route('projects.show', $project->slug) }}" data-shot-host data-category="{{ $project->category }}" data-search="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([$project->title, $project->industry, $project->summary, implode(' ', $project->stack ?? [])]))) }}" class="card spot group block reveal hover:-translate-y-1" style="--d:{{ ($loop->index % 3) * 90 }}ms">
+                    <article data-shot-host data-category="{{ $project->category }}" data-search="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([$project->title, $project->industry, $project->summary, implode(' ', $project->stack ?? [])]))) }}" class="card spot group block reveal relative hover:-translate-y-1" style="--d:{{ ($loop->index % 3) * 90 }}ms">
                         <div class="p-3 pb-0">
                             <div class="shot">
                                 <div class="shot-bar"><i></i><i></i><i></i><span>{{ $project->host() }}</span></div>
                                 <div class="shot-view">
-                                    <img src="{{ $project->image ? asset($project->image) : asset('assets/frontend/images/profile.png') }}" alt="{{ $project->title }} website preview" loading="lazy">
+                                @if ($project->image)
+                                    <img src="{{ asset($project->image) }}" alt="{{ $project->title }} website preview" loading="lazy">
                                     <span class="shot-hint">hover to scroll ↓</span>
+                                @else
+                                    <div class="shot-ph" role="img" aria-label="{{ $project->title }} preview coming soon">
+                                        <span class="shot-ph-mark">{{ $project->initials() }}</span>
+                                        <span class="shot-ph-title">{{ $project->title }}</span>
+                                        <span class="shot-ph-note">Screenshot coming soon</span>
+                                    </div>
+                                @endif
                                 </div>
                             </div>
                         </div>
@@ -58,7 +66,7 @@
                                 @endif
                             </div>
                             <h2 class="text-lg font-semibold tracking-tight flex items-center justify-between gap-3">
-                                {{ $project->title }}
+                                <a href="{{ route('projects.show', $project->slug) }}" class="card-link">{{ $project->title }}</a>
                                 <span class="grid place-items-center w-9 h-9 rounded-full border border-line group-hover:bg-brand group-hover:text-bg group-hover:border-brand transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9" />
@@ -66,8 +74,12 @@
                                 </span>
                             </h2>
                             <p class="text-muted text-sm mt-2">{{ $project->summary }}</p>
+                            <a href="{{ $project->url }}" target="_blank" rel="noopener" class="card-live">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>
+                                <span>Live site: {{ $project->host() }}</span>
+                            </a>
                         </div>
-                    </a>
+                    </article>
                 @endforeach
 
             </div>

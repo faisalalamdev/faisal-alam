@@ -68,8 +68,16 @@
                 <div class="shot shadow-soft" data-shot-host>
                     <div class="shot-bar"><i></i><i></i><i></i><span>{{ $project->host() }}</span></div>
                     <div class="shot-view tall">
-                        <img src="{{ $projectImage }}" alt="{{ $project->title }} full page preview">
-                        <span class="shot-hint">hover to scroll ↓</span>
+                        @if ($project->image)
+                            <img src="{{ asset($project->image) }}" alt="{{ $project->title }} full page preview" loading="lazy">
+                            <span class="shot-hint">hover to scroll ↓</span>
+                        @else
+                            <div class="shot-ph" role="img" aria-label="{{ $project->title }} preview coming soon">
+                                <span class="shot-ph-mark">{{ $project->initials() }}</span>
+                                <span class="shot-ph-title">{{ $project->title }}</span>
+                                <span class="shot-ph-note">Screenshot coming soon</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
