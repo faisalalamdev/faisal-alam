@@ -16,7 +16,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="Faisal Alam">
-    <meta property="og:image" content="{{ asset('assets/frontend/images/profile.jpg') }}">
+    <meta property="og:image" content="{{ asset('assets/frontend/images/profile.png') }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#161626">
 

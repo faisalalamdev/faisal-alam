@@ -15,7 +15,7 @@
         <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-[auto_1fr] gap-10 items-start">
             <div class="reveal">
                 <div class="photo-frame w-fit mx-auto md:mx-0">
-                    <img src="{{ asset('assets/frontend/images/profile.jpg') }}" alt="Faisal Alam" width="226" height="283" class="w-52 object-cover">
+                    <img src="{{ asset('assets/frontend/images/profile.png') }}" alt="Faisal Alam" width="226" height="283" class="w-52 object-cover">
                 </div>
                 <div class="card p-4 mt-4 text-sm space-y-1.5 max-w-[16.5rem]">
                     <p><span class="text-muted">Based in</span> · Dhaka, Bangladesh</p>

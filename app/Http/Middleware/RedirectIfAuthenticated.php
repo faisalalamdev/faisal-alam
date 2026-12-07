@@ -67,7 +67,7 @@ class RedirectIfAuthenticated
         }
 
         if($guard == 'web'){
-            return round('dashboard');
+            return route('dashboard');
         }
 
         return '/';
