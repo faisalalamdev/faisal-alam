@@ -42,7 +42,7 @@
     <script src="{{ asset('assets/frontend/js/layout.js') }}"></script>
 </head>
 
-<body class="font-sans">
+<body class="font-sans" data-maint-poll>
 
     <div class="hero-bg min-h-screen flex flex-col">
 

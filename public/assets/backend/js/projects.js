@@ -12,7 +12,7 @@
   const t = UI.table({
     el: '#tbl', data: () => Store.all('projects'), select: true, sort: { key: 'createdAt', dir: 'desc' },
     search: { input: '#q', keys: ['title', 'category', 'industry', 'summary', 'stack', 'url'] },
-    filters: [{ input: '#fCat', key: 'category' }, { input: '#fFeat', key: 'featured', match: (r, v) => String(!!r.featured) === v }],
+    filters: [{ input: '#fCat', key: 'category' }, { input: '#fVis', key: 'visible', match: (r, v) => String(r.visible !== false) === v }, { input: '#fFeat', key: 'featured', match: (r, v) => String(!!r.featured) === v }],
     empty: 'No projects found. Click “Add project” to create one.',
     columns: [
       { label: 'Preview', render: r => `<img class="thumb" src="${esc(img(r.image))}" alt="">` },
@@ -20,12 +20,13 @@
       { label: 'Category', key: 'category', sortable: true, render: r => `<span class="chip">${esc(r.category)}</span>` },
       { label: 'Industry', key: 'industry', sortable: true, render: r => `<span class="text-muted">${esc(r.industry || '—')}</span>` },
       { label: 'Live site', render: r => r.url ? `<a class="text-brand hover:underline text-xs" target="_blank" rel="noopener" href="${esc(r.url)}">${esc(r.url.replace(/^https?:\/\//, ''))}</a>` : '—' },
+      { label: 'Visible', render: r => `<label class="switch" title="${r.visible !== false ? 'Shown on the website' : 'Hidden from the website'}"><input type="checkbox" data-toggle="visible" data-id="${esc(r.id)}" aria-label="Visible on website" ${r.visible !== false ? 'checked' : ''}><span></span></label>` },
       { label: 'Featured', render: r => `<label class="switch"><input type="checkbox" data-toggle="featured" data-id="${esc(r.id)}" ${r.featured ? 'checked' : ''}><span></span></label>` },
       { label: 'Added', key: 'createdAt', sortable: true, render: r => `<span class="text-xs text-muted whitespace-nowrap">${fmtDate(r.createdAt)}</span>` },
-      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5"><a class="btn btn-icon" title="View on site" target="_blank" href="${esc((window.ADMIN_CONFIG.siteUrl || '/') + 'projects/' + encodeURIComponent(r.slug))}">${ic.view}</a><a class="btn btn-icon" title="Edit" href="${esc(Store.url('projects.edit', r.id))}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
+      { label: 'Actions', cls: 'text-right', render: r => `<div class="flex justify-end gap-1.5">${r.visible === false ? '' : `<a class="btn btn-icon" title="View on site" target="_blank" href="${esc((window.ADMIN_CONFIG.siteUrl || '/') + 'projects/' + encodeURIComponent(r.slug))}">${ic.view}</a>`}<a class="btn btn-icon" title="Edit" href="${esc(Store.url('projects.edit', r.id))}">${ic.edit}</a><button class="btn btn-icon del" title="Delete" data-act="del" data-id="${esc(r.id)}">${ic.del}</button></div>` }
     ],
     onToggle: async (id, k, v) => {
-      try { const r = await Store.toggle('projects', id, { [k]: v }); toast('success', r.message); }
+      try { const r = await Store.toggle('projects', id, { [k]: v }); toast('success', r.message); t.refresh(); }
       catch (e) { toast('error', e.message); t.refresh(); }
     },
     onSelect: (ids) => { bulk.classList.toggle('hidden', !ids.length); bulk.querySelector('span').textContent = ids.length; },

@@ -711,8 +711,6 @@ window.ADMIN_SEED = {
   "statGateways": "4",
   "statIndustries": "5+",
   "defaultTheme": "dark",
-  "maintenance": false,
-  "maintenanceEta": "",
   "metaDescription": "Faisal Alam is a Full Stack Web Developer in Dhaka, Bangladesh with 4+ years of experience building Laravel and WordPress websites.",
   "metaKeywords": "Laravel developer, WordPress developer, full stack developer, Dhaka"
  },

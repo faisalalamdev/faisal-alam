@@ -24,7 +24,7 @@ class SitemapController extends Controller
             ['loc' => route('contact'), 'priority' => '0.6'],
         ]);
 
-        Project::query()->ordered()->get(['slug', 'updated_at'])->each(fn ($p) => $urls->push([
+        Project::query()->visible()->ordered()->get(['slug', 'updated_at'])->each(fn ($p) => $urls->push([
             'loc' => route('projects.show', $p->slug), 'lastmod' => $p->updated_at?->toAtomString(), 'priority' => '0.7',
         ]));
 

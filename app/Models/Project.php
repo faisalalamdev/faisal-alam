@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['title', 'slug', 'category', 'industry', 'role', 'url', 'image', 'summary', 'description', 'features', 'stack', 'featured', 'sort_order'])]
+#[Fillable(['title', 'slug', 'category', 'industry', 'role', 'url', 'image', 'summary', 'description', 'features', 'stack', 'featured', 'visible', 'sort_order'])]
 class Project extends Model
 {
     /**
@@ -19,6 +19,7 @@ class Project extends Model
             'features' => 'array',
             'stack' => 'array',
             'featured' => 'boolean',
+            'visible' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
@@ -29,6 +30,23 @@ class Project extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Only projects shown on the public website.
+     */
+    public function scopeVisible($query)
+    {
+        return $query->where('visible', true);
+    }
+
+    /**
+     * Whether the project is shown on the public website. (Read through getAttribute: Eloquent
+     * models already have a protected $visible property used for serialization.)
+     */
+    public function isVisible(): bool
+    {
+        return (bool) ($this->getAttribute('visible') ?? true);
     }
 
     /**
@@ -86,6 +104,7 @@ class Project extends Model
             'features' => $this->features ?? [],
             'stack' => $this->stack ?? [],
             'featured' => $this->featured,
+            'visible' => $this->isVisible(),
             'createdAt' => $this->created_at?->toIso8601String(),
             'updatedAt' => $this->updated_at?->toIso8601String(),
         ];

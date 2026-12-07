@@ -13,29 +13,27 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('site.maintenance')->group(function () {
-    Route::controller(HomeController::class)->middleware('track.visit')->group(function () {
-        Route::get('/', 'index')->name('home');
-        Route::get('about', 'about')->name('about');
-        Route::get('services', 'services')->name('services');
-        Route::get('experience', 'experience')->name('experience');
-        Route::get('contact', 'contact')->name('contact');
+Route::controller(HomeController::class)->middleware('track.visit')->group(function () {
+    Route::get('/', 'index')->name('home');
+    Route::get('about', 'about')->name('about');
+    Route::get('services', 'services')->name('services');
+    Route::get('experience', 'experience')->name('experience');
+    Route::get('contact', 'contact')->name('contact');
 
-        Route::get('projects', 'projects')->name('projects');
-        Route::get('projects/{slug}', 'projectDetails')->name('projects.show');
+    Route::get('projects', 'projects')->name('projects');
+    Route::get('projects/{slug}', 'projectDetails')->name('projects.show');
 
-        Route::get('blog', 'blog')->name('blog');
-        Route::get('blog/{slug}', 'blogDetails')->name('blog.show');
-    });
-
-    Route::post('analytics/ping', AnalyticsPingController::class)
-        ->middleware('throttle:120,1')
-        ->name('analytics.ping');
-
-    Route::post('contact', [ContactController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('contact.store');
+    Route::get('blog', 'blog')->name('blog');
+    Route::get('blog/{slug}', 'blogDetails')->name('blog.show');
 });
+
+Route::post('analytics/ping', AnalyticsPingController::class)
+    ->middleware('throttle:120,1')
+    ->name('analytics.ping');
+
+Route::post('contact', [ContactController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 

@@ -74,14 +74,22 @@ class ProjectController extends Controller
     }
 
     /**
-     * Toggle the "featured" switch from the table.
+     * Toggle the "featured" or "visible" switch from the table.
      */
     public function toggle(Request $request, Project $project): JsonResponse
     {
-        $data = $request->validate(['featured' => ['required', 'boolean']]);
-        $project->update(['featured' => $data['featured']]);
+        $data = $request->validate([
+            'featured' => ['required_without:visible', 'boolean'],
+            'visible' => ['required_without:featured', 'boolean'],
+        ]);
 
-        return response()->json(['message' => $project->featured ? 'Marked as featured' : 'Removed from featured', 'item' => $project->toAdminArray()]);
+        $project->update($data);
+
+        $message = array_key_exists('visible', $data)
+            ? ($project->isVisible() ? 'Project is now visible on the website' : 'Project hidden from the website')
+            : ($project->featured ? 'Marked as featured' : 'Removed from featured');
+
+        return response()->json(['message' => $message, 'item' => $project->toAdminArray()]);
     }
 
     /**

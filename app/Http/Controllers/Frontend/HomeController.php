@@ -14,15 +14,15 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $featured = Project::query()->where('featured', true)->ordered()->take(6)->get();
+        $featured = Project::query()->visible()->where('featured', true)->ordered()->take(6)->get();
 
         if ($featured->isEmpty()) {
-            $featured = Project::query()->ordered()->take(4)->get();
+            $featured = Project::query()->visible()->ordered()->take(4)->get();
         }
 
         return view('frontend.index', [
             'featuredProjects' => $featured,
-            'projectCount' => Project::query()->count(),
+            'projectCount' => Project::query()->visible()->count(),
             'services' => Service::query()->visible()->get(),
         ]);
     }
@@ -44,7 +44,7 @@ class HomeController extends Controller
 
     public function projects(): View
     {
-        $projects = Project::query()->ordered()->get();
+        $projects = Project::query()->visible()->ordered()->get();
 
         return view('frontend.pages.03_projects', [
             'projects' => $projects,
@@ -54,7 +54,7 @@ class HomeController extends Controller
 
     public function projectDetails(string $slug): View
     {
-        $projects = Project::query()->ordered()->get(['id', 'slug', 'title']);
+        $projects = Project::query()->visible()->ordered()->get(['id', 'slug', 'title']);
         $index = $projects->search(fn ($p) => $p->slug === $slug);
 
         abort_if($index === false, 404);

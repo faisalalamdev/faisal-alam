@@ -200,3 +200,4 @@ footer.site-footer::before { content: ''; position: absolute; left: 0; right: 0;
 .card-link:focus-visible { outline: none; } article:has(.card-link:focus-visible) { outline: 2px solid rgb(var(--brand)); outline-offset: 3px; }
 .card-live { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; font: 500 .72rem 'JetBrains Mono', monospace; color: rgb(var(--muted)); transition: color .2s; }
 .card-live:hover { color: rgb(var(--brand)); text-decoration: underline; }
+

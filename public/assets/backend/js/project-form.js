@@ -29,7 +29,7 @@
   paint();
 
   /* fill */
-  if (item) { ['title', 'slug', 'category', 'industry', 'url', 'summary', 'description', 'role'].forEach(k => f[k].value = item[k] || ''); f.featured.checked = !!item.featured; }
+  if (item) { ['title', 'slug', 'category', 'industry', 'url', 'summary', 'description', 'role'].forEach(k => f[k].value = item[k] || ''); f.featured.checked = !!item.featured; f.visible.checked = item.visible !== false; }
   else f.role.value = 'Development & deployment';
   f.title.addEventListener('input', () => { if (!slugTouched) f.slug.value = slugify(f.title.value); });
   f.slug.addEventListener('input', () => { slugTouched = true; });
@@ -44,7 +44,7 @@
     if (!v('url')) bad(f.url, 'Website URL is required.'); else if (!validUrl(v('url'))) bad(f.url, 'Enter a valid URL starting with http:// or https://');
     if (!v('summary')) bad(f.summary, 'Short summary is required.'); else if (v('summary').length > 220) bad(f.summary, 'Keep the summary under 220 characters.');
     if (!ok) { const first = $('.invalid', f) || $('#dzErr'); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return UI.toast('error', 'Please fix the highlighted fields'); }
-    const data = { title: v('title'), slug: f.slug.value, category: v('category'), industry: v('industry'), url: v('url'), summary: v('summary'), description: v('description') || v('summary'), role: v('role'), featured: f.featured.checked, image, stack: stack.get(), features: $$('input', feats).map(i => i.value.trim()).filter(Boolean) };
+    const data = { title: v('title'), slug: f.slug.value, category: v('category'), industry: v('industry'), url: v('url'), summary: v('summary'), description: v('description') || v('summary'), role: v('role'), featured: f.featured.checked, visible: f.visible.checked, image, stack: stack.get(), features: $$('input', feats).map(i => i.value.trim()).filter(Boolean) };
     try {
       const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => item ? Store.update('projects', item.id, data) : Store.add('projects', data));
       toast('success', r.message); setTimeout(() => location.href = listUrl, 800);

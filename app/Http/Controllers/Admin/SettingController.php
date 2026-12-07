@@ -191,10 +191,7 @@ class SettingController extends Controller
             'system' => [
                 'rules' => [
                     'defaultTheme' => ['required', Rule::in(['dark', 'light'])],
-                    'maintenance' => ['boolean'],
-                    'maintenanceEta' => ['nullable', 'date'],
                 ],
-                'booleans' => ['maintenance'],
                 'saved' => 'System settings saved',
             ],
             default => null,

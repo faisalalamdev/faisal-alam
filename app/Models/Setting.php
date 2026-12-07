@@ -22,7 +22,7 @@ class Setting extends Model
     /**
      * Keys stored as true/false.
      */
-    public const BOOLEANS = ['available', 'maintenance'];
+    public const BOOLEANS = ['available'];
 
     /**
      * Default values used until a setting is saved from the admin panel.
@@ -62,8 +62,6 @@ class Setting extends Model
         'metaKeywords' => 'Laravel developer, WordPress developer, full stack developer, Dhaka',
         // System
         'defaultTheme' => 'light',
-        'maintenance' => false,
-        'maintenanceEta' => '',
     ];
 
     /**

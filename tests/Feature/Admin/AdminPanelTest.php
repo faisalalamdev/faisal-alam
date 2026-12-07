@@ -117,13 +117,6 @@ it('saves settings and shows them on the website', function () {
     $this->get('/contact')->assertOk()->assertSee('jane@example.com')->assertSee('Berlin');
 });
 
-it('turns maintenance mode on for visitors only', function () {
-    Setting::putMany(['maintenance' => true]);
-
-    $this->get('/')->assertStatus(503);
-    $this->actingAs($this->admin, 'admin')->get('/')->assertOk();
-});
-
 it('updates the profile and rejects a wrong current password', function () {
     $this->actingAs($this->admin, 'admin');
 

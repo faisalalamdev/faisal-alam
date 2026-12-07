@@ -44,6 +44,7 @@ class ProjectRequest extends FormRequest
             'summary' => ['required', 'string', 'max:220'],
             'description' => ['nullable', 'string', 'max:10000'],
             'featured' => ['boolean'],
+            'visible' => ['boolean'],
             'image' => ['nullable', 'string'],
             'stack' => ['array', 'max:30'],
             'stack.*' => ['string', 'max:60'],
@@ -85,6 +86,7 @@ class ProjectRequest extends FormRequest
             'summary' => $data['summary'],
             'description' => ($data['description'] ?? null) ?: $data['summary'],
             'featured' => (bool) ($data['featured'] ?? false),
+            'visible' => (bool) ($data['visible'] ?? true),
             'stack' => array_values(array_filter($data['stack'] ?? [], 'strlen')),
             'features' => array_values(array_filter($data['features'] ?? [], 'strlen')),
         ];

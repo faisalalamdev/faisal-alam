@@ -9,8 +9,12 @@
   $$('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
   const first = location.hash.slice(1); show(['general', 'logos', 'homepage', 'social', 'seo', 'system'].indexOf(first) > -1 ? first : 'general');
 
-  const fill = (form, keys) => keys.forEach(k => { const el = form[k]; if (!el) return; if (el.type === 'checkbox') el.checked = !!s[k]; else el.value = s[k] == null ? '' : s[k]; });
-  const grab = (form, keys) => { const o = {}; keys.forEach(k => { const el = form[k]; o[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return o; };
+  /* datetime-local fields hold the admin's local time; the server stores an ISO time with its offset */
+  const pad = (n) => String(n).padStart(2, '0');
+  const toLocalInput = (v) => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : ''; };
+  const fromLocalInput = (v) => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d.toISOString() : ''; };
+  const fill = (form, keys) => keys.forEach(k => { const el = form[k]; if (!el) return; if (el.type === 'checkbox') el.checked = !!s[k]; else if (el.type === 'datetime-local') el.value = toLocalInput(s[k]); else el.value = s[k] == null ? '' : s[k]; });
+  const grab = (form, keys) => { const o = {}; keys.forEach(k => { const el = form[k]; o[k] = el.type === 'checkbox' ? el.checked : el.type === 'datetime-local' ? fromLocalInput(el.value) : el.value.trim(); }); return o; };
   const save = async (form, group, keys) => {
     try {
       const r = await busy($('button[type=submit]', form), 'Saving…', () => Store.saveSettings(group, grab(form, keys)));
@@ -88,11 +92,6 @@
   se.addEventListener('submit', (e) => { e.preventDefault(); clearErrs(se); if (se.metaDescription.value.length > 160) { setErr(se.metaDescription, 'Keep the description under 160 characters.'); return toast('error', 'Please fix the highlighted fields'); } save(se, 'seo', ek); });
 
   /* system */
-  const sy = UI.form($('#formSystem')), yk = ['defaultTheme', 'maintenance', 'maintenanceEta']; fill(sy, yk);
-  const eta = () => $('#etaWrap').classList.toggle('hidden', !sy.maintenance.checked); sy.maintenance.addEventListener('change', eta); eta();
-  sy.addEventListener('submit', async (e) => {
-    e.preventDefault(); clearErrs(sy);
-    await save(sy, 'system', yk);
-    UI.$$('[data-site-status]').forEach(el => el.innerHTML = sy.maintenance.checked ? '<span class="badge warn">Maintenance mode ON</span>' : '');
-  });
+  const sy = UI.form($('#formSystem')), yk = ['defaultTheme']; fill(sy, yk);
+  sy.addEventListener('submit', (e) => { e.preventDefault(); clearErrs(sy); save(sy, 'system', yk); });
 })();

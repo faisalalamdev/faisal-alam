@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\Authenticate;
-use App\Http\Middleware\EnsureSiteIsLive;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\TrackVisit;
 use Illuminate\Foundation\Application;
@@ -22,7 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth' => Authenticate::class,
             'guest' => RedirectIfAuthenticated::class,
-            'site.maintenance' => EnsureSiteIsLive::class,
             'track.visit' => TrackVisit::class,
         ]);
 

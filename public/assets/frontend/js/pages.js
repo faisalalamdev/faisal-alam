@@ -57,4 +57,12 @@
     run(); setInterval(run, 1000);
   }
 
+  /* 503 maintenance: check every 30 s and reload as soon as the website is back online */
+  if (document.body.hasAttribute('data-maint-poll') && window.fetch) {
+    const check = () => fetch(location.href, { method: 'GET', cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'text/html' } })
+      .then(r => { if (r.status !== 503) location.reload(); }).catch(() => {});
+    setInterval(check, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  }
+
 })();
