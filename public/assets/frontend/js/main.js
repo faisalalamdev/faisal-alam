@@ -61,6 +61,16 @@
     } finally { btn.disabled = false; }
   });
 
+  /* analytics heartbeat: lets Site Analytics measure how long a visit lasts */
+  const pingUrl = (window.SITE || {}).pingUrl;
+  const csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content;
+  if (pingUrl && csrf && navigator.sendBeacon) {
+    const ping = () => { const d = new FormData(); d.append('_token', csrf); navigator.sendBeacon(pingUrl, d); };
+    let timer = setInterval(() => { if (document.visibilityState === 'visible') ping(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ping(); });
+    window.addEventListener('pagehide', () => { clearInterval(timer); ping(); });
+  }
+
   window.Fx = { observe, initShots };
   const run = () => { observe(); initShots(); };
   document.addEventListener('DOMContentLoaded', run);

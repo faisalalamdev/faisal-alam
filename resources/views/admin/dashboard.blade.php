@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -91,7 +91,7 @@
             'settings.branding.upload' => route('admin.settings.branding.upload', '__ID__'),
             'settings.branding.reset' => route('admin.settings.branding.reset', '__ID__'),
             'settings.resume' => route('admin.settings.resume'),
-            'settings.clear-cache' => route('admin.settings.clear-cache'),
+            'cache.clear' => route('admin.cache.clear'),
             'profile.update' => route('admin.profile.update'),
             'profile.avatar' => route('admin.profile.avatar'),
             'profile.avatar.remove' => route('admin.profile.avatar.remove'),

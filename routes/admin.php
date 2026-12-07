@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\Auth\NewPasswordController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Admin\Auth\VerifyEmailController;
+use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\CacheController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\MessageController;
@@ -144,13 +146,21 @@ Route::middleware('auth:admin')
     Route::controller(SettingController::class)->prefix('settings')->as('settings.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('resume', 'uploadResume')->name('resume');
-        Route::post('clear-cache', 'clearCache')->name('clear-cache');
         Route::post('branding/{key}', 'uploadBrand')->name('branding.upload');
         Route::delete('branding/{key}', 'resetBrand')->name('branding.reset');
         Route::put('{group}', 'update')->name('update');
     });
 
     // Profile
+    // Clear Cache
+    Route::controller(CacheController::class)->prefix('cache')->as('cache.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('clear', 'clear')->middleware('throttle:10,1')->name('clear');
+    });
+
+    // Site Analytics
+    Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+
     Route::controller(ProfileController::class)->prefix('profile')->as('profile.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::put('/', 'update')->name('update');

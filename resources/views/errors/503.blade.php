@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="{{ asset('assets/frontend/css/style.css') }}">
 
     <script>
-        window.SITE = {!! json_encode(['email' => $site['email'], 'phone' => $site['phone'], 'theme' => $site['defaultTheme'] ?: 'dark'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};
+        window.SITE = {!! json_encode(['email' => $site['email'], 'phone' => $site['phone'], 'theme' => $site['defaultTheme'] ?: 'light'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};
     </script>
     <script src="{{ asset('assets/frontend/js/layout.js') }}"></script>
 </head>

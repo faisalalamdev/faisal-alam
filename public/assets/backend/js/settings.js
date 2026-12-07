@@ -95,9 +95,4 @@
     await save(sy, 'system', yk);
     UI.$$('[data-site-status]').forEach(el => el.innerHTML = sy.maintenance.checked ? '<span class="badge warn">Maintenance mode ON</span>' : '');
   });
-  $('#clearCache').addEventListener('click', async () => {
-    const r = await Swal.fire(Object.assign({}, UI.base, { icon: 'question', title: 'Clear the cache?', text: 'Config, route and view caches will be rebuilt. Your content is not affected.', showCancelButton: true, confirmButtonText: 'Clear cache', cancelButtonText: 'Cancel', reverseButtons: true }));
-    if (!r.isConfirmed) return;
-    try { const res = await busy($('#clearCache'), 'Clearing…', () => Store.clearCache()); toast('success', res.message); } catch (er) { toast('error', er.message); }
-  });
 })();

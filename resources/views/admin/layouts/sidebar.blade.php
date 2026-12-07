@@ -6,7 +6,9 @@
     <nav class="flex-1 overflow-y-auto px-4 pb-4">
         <p class="nav-title">Main</p><a href="{{ route('admin.dashboard') }}" class="{{ $navItem('admin.dashboard') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z" />
-            </svg><span>Dashboard</span></a>
+            </svg><span>Dashboard</span></a><a href="{{ route('admin.analytics.index') }}" class="{{ $navItem('admin.analytics.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7" />
+            </svg><span>Site analytics</span></a>
         <p class="nav-title">Content</p><a href="{{ route('admin.projects.index') }}" class="{{ $navItem('admin.projects.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             </svg><span>Projects</span></a><a href="{{ route('admin.blog.index') }}" class="{{ $navItem('admin.blog.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -29,6 +31,9 @@
                 <circle cx="12" cy="8" r="4" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0" />
             </svg><span>Profile</span></a>
+        <p class="nav-title">System</p><a href="{{ route('admin.cache.index') }}" class="{{ $navItem('admin.cache.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4" />
+            </svg><span>Clear cache</span></a>
     </nav>
     <div class="p-4 border-t border-line space-y-1"><a class="nav-item" href="{{ route('home') }}" target="_blank" rel="noopener"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9" />

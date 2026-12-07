@@ -25,9 +25,8 @@
                     <input class="field @error('password') invalid @enderror" id="password" name="password" type="password" autocomplete="current-password" required>
                     @error('password')<p class="err show">{{ $message }}</p>@enderror
                 </div>
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex items-center text-sm">
                     <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="remember" value="1" class="accent-[rgb(var(--brand))]" @checked(old('remember'))> Remember me</label>
-                    <a class="text-brand hover:underline" href="{{ route('admin.password.request') }}">Forgot password?</a>
                 </div>
                 <button id="loginBtn" class="btn btn-primary w-full !py-3" type="submit">Sign in</button>
             </form>

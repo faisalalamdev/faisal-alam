@@ -15,7 +15,7 @@
   };
 
   class ApiError extends Error {
-    constructor(message, status, errors) { super(message); this.status = status; this.errors = errors || {}; }
+    constructor(message, status, errors, data) { super(message); this.status = status; this.errors = errors || {}; this.data = data || {}; }
   }
 
   let expiredShown = false;
@@ -41,7 +41,7 @@
     }
     if (!res.ok) {
       const msg = res.status === 422 ? (json.message || 'Please fix the highlighted fields') : (json.message || 'Something went wrong (' + res.status + ').');
-      throw new ApiError(msg, res.status, json.errors);
+      throw new ApiError(msg, res.status, json.errors, json);
     }
     return json;
   }
@@ -72,7 +72,7 @@
     async uploadBrand(key, dataUrl) { const r = await request('POST', url('settings.branding.upload', key), { image: dataUrl }); D.settings = r.settings; return r; },
     async resetBrand(key) { const r = await request('DELETE', url('settings.branding.reset', key)); D.settings = r.settings; return r; },
     async uploadResume(file) { const f = new FormData(); f.append('resume', file); const r = await request('POST', url('settings.resume'), f); D.settings = r.settings; return r; },
-    async clearCache() { return request('POST', url('settings.clear-cache')); },
+    async clearCache() { return request('POST', url('cache.clear')); },
 
     /* profile */
     user: () => Object.assign({}, D.user || {}),

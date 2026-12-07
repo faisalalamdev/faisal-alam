@@ -3,6 +3,7 @@
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EnsureSiteIsLive;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\TrackVisit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth' => Authenticate::class,
             'guest' => RedirectIfAuthenticated::class,
             'site.maintenance' => EnsureSiteIsLive::class,
+            'track.visit' => TrackVisit::class,
         ]);
+
+        // The analytics cookie only holds a random id, so it does not need encrypting.
+        $middleware->encryptCookies(except: [TrackVisit::VISITOR_COOKIE]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -32,10 +32,9 @@
   <div><div class="flex justify-between"><label class="label" for="metaDescription">Meta description</label><span id="descCount" class="text-xs text-muted font-mono"></span></div><textarea class="field" id="metaDescription" name="metaDescription" rows="3"></textarea></div>
   <div><label class="label" for="metaKeywords">Meta keywords <small>(comma separated)</small></label><input class="field" id="metaKeywords" name="metaKeywords"></div><div class="pt-2"><button class="btn btn-primary" type="submit">Save changes</button></div></form></div>
  <div class="tab-pane" id="tab-system"><form id="formSystem" novalidate class="grid gap-4 max-w-3xl">
-  <div><label class="label" for="defaultTheme">Default theme for visitors </label><select class="field" id="defaultTheme" name="defaultTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+  <div><label class="label" for="defaultTheme">Default theme for visitors </label><select class="field" id="defaultTheme" name="defaultTheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
   <div class="card !rounded-xl p-4"><div class="flex items-center justify-between gap-4"><div><p class="font-semibold text-sm">Maintenance mode</p><p class="text-xs text-muted">Visitors see the maintenance page while you work.</p></div><label class="switch"><input type="checkbox" name="maintenance"><span></span></label></div><div id="etaWrap" class="mt-4 hidden"><label class="label" for="maintenanceEta">Expected back online </label><input class="field" id="maintenanceEta" name="maintenanceEta" type="datetime-local"></div></div>
-  <div class="pt-2"><button class="btn btn-primary" type="submit">Save changes</button></div></form>
-  <div class="max-w-3xl mt-8 pt-6 border-t border-line"><h3 class="font-semibold">Cache</h3><p class="text-sm text-muted mb-3">Clear the config, route and view caches after deploying changes. Your content is not affected.</p><button type="button" id="clearCache" class="btn btn-ghost">Clear cache</button></div></div>
+  <div class="pt-2"><button class="btn btn-primary" type="submit">Save changes</button></div></form></div>
 </div></div>
 
 @endsection

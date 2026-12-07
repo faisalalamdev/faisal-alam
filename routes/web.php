@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Frontend\AnalyticsPingController;
 use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\SitemapController;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('site.maintenance')->group(function () {
-    Route::controller(HomeController::class)->group(function () {
+    Route::controller(HomeController::class)->middleware('track.visit')->group(function () {
         Route::get('/', 'index')->name('home');
         Route::get('about', 'about')->name('about');
         Route::get('services', 'services')->name('services');
@@ -26,6 +27,10 @@ Route::middleware('site.maintenance')->group(function () {
         Route::get('blog', 'blog')->name('blog');
         Route::get('blog/{slug}', 'blogDetails')->name('blog.show');
     });
+
+    Route::post('analytics/ping', AnalyticsPingController::class)
+        ->middleware('throttle:120,1')
+        ->name('analytics.ping');
 
     Route::post('contact', [ContactController::class, 'store'])
         ->middleware('throttle:5,1')

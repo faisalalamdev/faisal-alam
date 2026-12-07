@@ -46,8 +46,9 @@
             'github' => $site['github'],
             'linkedin' => $site['linkedin'],
             'web' => $site['website'],
-            'theme' => $site['defaultTheme'] ?: 'dark',
+            'theme' => $site['defaultTheme'] ?: 'light',
             'contactUrl' => route('contact.store'),
+            'pingUrl' => route('analytics.ping'),
         ];
     @endphp
 

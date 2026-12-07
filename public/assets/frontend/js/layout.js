@@ -2,9 +2,11 @@
 (function () {
   const root = document.documentElement;
   /* Site details come from the Laravel layout (admin settings); these are fallbacks only. */
-  window.SITE = Object.assign({ email: '', phone: '', wa: '', github: '', linkedin: '', web: '', theme: 'dark', contactUrl: '' }, window.SITE || {});
-  const fallback = window.SITE.theme === 'light' ? 'light' : 'dark';
-  try { root.classList.toggle('dark', (localStorage.getItem('theme') || fallback) !== 'light'); } catch (e) { root.classList.toggle('dark', fallback !== 'light'); }
+  window.SITE = Object.assign({ email: '', phone: '', wa: '', github: '', linkedin: '', web: '', theme: 'light', contactUrl: '' }, window.SITE || {});
+  const fallback = window.SITE.theme === 'dark' ? 'dark' : 'light';
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  root.classList.toggle('dark', (saved === 'dark' || saved === 'light' ? saved : fallback) === 'dark');
 
   function init() {
     const sync = () => { const d = root.classList.contains('dark');

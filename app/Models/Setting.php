@@ -61,7 +61,7 @@ class Setting extends Model
         'metaDescription' => 'Faisal Alam is a Full Stack Web Developer in Dhaka, Bangladesh with 4+ years of experience building Laravel and WordPress websites.',
         'metaKeywords' => 'Laravel developer, WordPress developer, full stack developer, Dhaka',
         // System
-        'defaultTheme' => 'dark',
+        'defaultTheme' => 'light',
         'maintenance' => false,
         'maintenanceEta' => '',
     ];
@@ -115,6 +115,14 @@ class Setting extends Model
             static::query()->updateOrCreate(['key' => $key], ['value' => $value ?? '']);
         }
 
+        static::flush();
+    }
+
+    /**
+     * Forget the cached settings so the next read comes from the database.
+     */
+    public static function flush(): void
+    {
         Cache::forget(self::CACHE_KEY);
         static::$resolved = null;
     }

@@ -1,5 +1,6 @@
-/* Runs in <head>: applies the saved admin theme before anything renders. Access control is done by Laravel. */
+/* Runs in <head>: applies the saved admin theme before anything renders (light unless the user picked dark). */
 (function () {
-  var r = document.documentElement;
-  try { r.classList.toggle('dark', localStorage.getItem('adm_theme') !== 'light'); } catch (e) { r.classList.add('dark'); }
+  var r = document.documentElement, t = null;
+  try { t = localStorage.getItem('adm_theme'); } catch (e) {}
+  r.classList.toggle('dark', t === 'dark');
 })();

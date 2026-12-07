@@ -7,10 +7,8 @@ use App\Models\Setting;
 use App\Services\MediaUploader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Throwable;
 
 class SettingController extends Controller
 {
@@ -116,22 +114,6 @@ class SettingController extends Controller
         Setting::putMany(['resumePath' => $path, 'resumeName' => $original]);
 
         return response()->json(['message' => 'Resume uploaded', 'settings' => $this->publicSettings()]);
-    }
-
-    /**
-     * Clear the application caches (replaces the demo "reset" button).
-     */
-    public function clearCache(): JsonResponse
-    {
-        try {
-            Artisan::call('optimize:clear');
-        } catch (Throwable $e) {
-            report($e);
-
-            return response()->json(['message' => 'Could not clear the cache: '.$e->getMessage()], 500);
-        }
-
-        return response()->json(['message' => 'Cache cleared']);
     }
 
     /**
