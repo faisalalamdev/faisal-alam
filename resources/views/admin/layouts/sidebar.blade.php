@@ -1,0 +1,35 @@
+<aside id="sidebar">
+    <div class="h-16 px-5 flex items-center border-b border-line"><a href="index.html"><img data-logo="light" class="logo-light h-14 w-auto" src="assets/images/logo-light.png" alt="Logo"><img data-logo="dark" class="logo-dark h-14 w-auto" src="assets/images/logo-dark.png" alt="Logo"></a></div>
+    <nav class="flex-1 overflow-y-auto px-4 pb-4">
+        <p class="nav-title">Main</p><a href="index.html" class="nav-item active"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z" />
+            </svg><span>Dashboard</span></a>
+        <p class="nav-title">Content</p><a href="projects.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg><span>Projects</span></a><a href="blog.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5" />
+            </svg><span>Blog posts</span></a><a href="services.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m13 3-9 11h7l-1 7 9-11h-7z" />
+            </svg><span>Services</span></a><a href="skills.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </svg><span>Skills</span></a><a href="experience.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" />
+            </svg><span>Experience</span></a>
+        <p class="nav-title">Inbox</p><a href="messages.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="m3 7 9 6 9-6" />
+            </svg><span>Messages</span><span class="nav-badge hidden" data-unread>0</span></a>
+        <p class="nav-title">Account</p><a href="settings.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg><span>Site settings</span></a><a href="profile.html" class="nav-item "><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0" />
+            </svg><span>Profile</span></a>
+    </nav>
+    <div class="p-4 border-t border-line space-y-1"><a class="nav-item" href="../index.html" target="_blank"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9" />
+            </svg><span>View website</span></a><button class="nav-item w-full" data-logout><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />
+            </svg><span>Log out</span></button></div>
+</aside>
