@@ -19,19 +19,18 @@
   if (!window.Chart) { canvas.classList.add('hidden'); $('#chartFallback').classList.remove('hidden'); return; }
 
   const css = (v) => 'rgb(' + getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/\s+/g, ', ') + ')';
-  const pink = 'rgb(214, 51, 132)', green = 'rgb(34, 197, 94)';
   let chart;
 
   function draw() {
-    const grid = css('--line'), muted = css('--muted');
+    const grid = css('--line'), muted = css('--muted'), views = css('--brand'), visitors = css('--mint');
     if (chart) chart.destroy();
     chart = new Chart(canvas, {
       type: 'line',
       data: {
         labels: data.labels,
         datasets: [
-          { label: 'Views', data: data.views, borderColor: pink, backgroundColor: pink, borderWidth: 2.5, tension: 0.4, pointRadius: 3.5, pointHoverRadius: 6 },
-          { label: 'Visitors', data: data.visitors, borderColor: green, backgroundColor: green, borderWidth: 2.5, borderDash: [7, 5], tension: 0.4, pointRadius: 3.5, pointHoverRadius: 6 }
+          { label: 'Views', data: data.views, borderColor: views, backgroundColor: views, borderWidth: 2.5, tension: 0.4, pointRadius: 3.5, pointHoverRadius: 6 },
+          { label: 'Visitors', data: data.visitors, borderColor: visitors, backgroundColor: visitors, borderWidth: 2.5, borderDash: [7, 5], tension: 0.4, pointRadius: 3.5, pointHoverRadius: 6 }
         ]
       },
       options: {

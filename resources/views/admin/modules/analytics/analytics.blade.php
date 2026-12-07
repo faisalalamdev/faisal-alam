@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
             <h2 class="page-title">Analytics Dashboard</h2>
-            <p class="text-sm text-muted mt-1">Track your website performance and visitor insights · <span class="font-mono text-xs">{{ $periodLabel }}</span></p>
+            <p class="text-sm text-muted">Track your website performance and visitor insights · <span class="font-mono text-xs">{{ $periodLabel }}</span></p>
         </div>
 
         <form method="GET" action="{{ route('admin.analytics.index') }}" class="flex flex-wrap items-center gap-2" aria-label="Analytics filters">
@@ -36,13 +36,13 @@
     </div>
 
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="card an-card an-stat"><b>{{ number_format($stats['views']) }}</b><span>Views</span></div>
-        <div class="card an-card an-stat"><b>{{ number_format($stats['visitors']) }}</b><span>Visitors</span></div>
-        <div class="card an-card an-stat"><b>{{ rtrim(rtrim(number_format($stats['bounceRate'], 1), '0'), '.') }}%</b><span>Bounce Rate</span></div>
-        <div class="card an-card an-stat"><b>{{ $stats['avgTime'] }}</b><span>Average Visit Time</span></div>
+        <div class="card an-stat"><b>{{ number_format($stats['views']) }}</b><span>Views</span></div>
+        <div class="card an-stat"><b>{{ number_format($stats['visitors']) }}</b><span>Visitors</span></div>
+        <div class="card an-stat"><b>{{ rtrim(rtrim(number_format($stats['bounceRate'], 1), '0'), '.') }}%</b><span>Bounce Rate</span></div>
+        <div class="card an-stat"><b>{{ $stats['avgTime'] }}</b><span>Average Visit Time</span></div>
     </div>
 
-    <section class="card an-card mt-6 p-5 sm:p-6" aria-labelledby="trafficTitle">
+    <section class="card mt-6 p-5 sm:p-6" aria-labelledby="trafficTitle">
         <h3 id="trafficTitle" class="font-bold">Traffic Overview</h3>
         <p class="text-sm text-muted">{{ $range === 'today' ? 'Hourly' : ($range === '12m' ? 'Monthly' : 'Daily') }} visitor and page view trends</p>
         <div class="an-chart mt-4">
@@ -60,7 +60,7 @@
         <div class="grid {{ count($row) === 2 ? 'lg:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-4' }} gap-6 mt-6">
             @foreach ($row as $key)
                 @php $section = $sections[$key]; $items = $section['items']; @endphp
-                <section class="card an-card flex flex-col" aria-labelledby="an-{{ $key }}" data-an-list>
+                <section class="card flex flex-col" aria-labelledby="an-{{ $key }}" data-an-list>
                     <div class="flex items-center justify-between px-5 pt-5 pb-2">
                         <h3 id="an-{{ $key }}" class="font-bold">{{ $section['title'] }}</h3>
                         @if (count($row) === 2)
