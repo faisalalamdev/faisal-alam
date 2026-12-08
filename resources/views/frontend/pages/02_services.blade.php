@@ -9,6 +9,10 @@
             <p class="eyebrow reveal">Services</p>
             <h1 class="h1 mt-2 max-w-3xl reveal">Everything you need to <span class="hl">launch online.</span></h1>
             <p class="lead mt-3 reveal">From a clean WordPress site to a custom Laravel application with payments and APIs.</p>
+            <a href="{{ route('pricing') }}" class="btn btn-ghost mt-5 reveal">
+                View packages &amp; pricing (BDT)
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
         </div>
     </section>
 

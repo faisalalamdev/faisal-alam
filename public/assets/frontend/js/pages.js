@@ -1,4 +1,4 @@
-/* Page behaviours: projects filter + search, 404 page finder, 503 maintenance. */
+/* Page behaviours: projects filter + search, pricing filter, 404 page finder, 503 maintenance. */
 (function () {
   const $ = (s, c = document) => c.querySelector(s);
 
@@ -23,6 +23,20 @@
     });
     searchBox.addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); apply(); });
   }
+  /* Pricing: show one category of packages at a time */
+  const planFilters = $('[data-plan-filters]');
+  if (planFilters) {
+    planFilters.addEventListener('click', (e) => {
+      const b = e.target.closest('.filter'); if (!b) return; const cur = b.dataset.filter;
+      planFilters.querySelectorAll('.filter').forEach(x => { const on = x === b; ['!bg-brand', '!text-bg', '!border-brand'].forEach(k => x.classList.toggle(k, on)); x.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('[data-plan-group]').forEach(g => {
+        const show = cur === 'All' || g.dataset.planGroup === cur;
+        g.classList.toggle('hidden', !show);
+        if (show && window.Fx) g.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+      });
+    });
+  }
+
   /* 404: jump to a page by typing its name */
   const nfForm = $('[data-not-found-form]');
   if (nfForm) {

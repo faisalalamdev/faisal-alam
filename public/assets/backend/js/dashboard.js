@@ -16,9 +16,9 @@
   $('#donutLegend').innerHTML = keys.map((k, i) => `<li class="flex items-center justify-between gap-6 text-sm"><span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full" style="background:rgb(var(${colors[i % 5]}))"></i>${esc(k)}</span><b>${cats[k]}</b></li>`).join('') || '<li class="text-muted text-sm">No projects yet.</li>';
 
   /* bars: messages last 6 months */
-  const now = new Date(), months = [];
-  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ k: d.getFullYear() + '-' + d.getMonth(), l: d.toLocaleString('en', { month: 'short' }), n: 0 }); }
-  msgs.forEach(m => { const d = new Date(m.createdAt), k = d.getFullYear() + '-' + d.getMonth(), x = months.find(o => o.k === k); if (x) x.n++; });
+  const now = UI.ym(Date.now()), months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(Date.UTC(now.y, now.m - 1 - i, 1)); months.push({ k: d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1), l: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), n: 0 }); }
+  msgs.forEach(m => { const d = UI.ym(m.createdAt), x = months.find(o => o.k === d.y + '-' + d.m); if (x) x.n++; });
   const max = Math.max(1, ...months.map(m => m.n));
   $('#bars').innerHTML = months.map(m => `<div class="flex-1 flex flex-col items-center gap-2"><span class="text-xs font-semibold">${m.n}</span><div class="w-full max-w-[2.6rem] rounded-t-lg bg-gradient-to-t from-brand to-violet" style="height:${Math.max(6, m.n / max * 120)}px;opacity:${m.n ? 1 : .25}"></div><span class="text-xs text-muted">${m.l}</span></div>`).join('');
 

@@ -16,6 +16,7 @@ Route::controller(HomeController::class)->middleware('track.visit')->group(funct
     Route::get('/', 'index')->name('home');
     Route::get('about', 'about')->name('about');
     Route::get('services', 'services')->name('services');
+    Route::get('pricing', 'pricing')->name('pricing');
     Route::get('experience', 'experience')->name('experience');
     Route::get('contact', 'contact')->name('contact');
 

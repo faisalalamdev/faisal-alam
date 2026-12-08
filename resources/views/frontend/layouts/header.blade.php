@@ -11,6 +11,7 @@
             <a class="navlink {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             <a class="navlink {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">About</a>
             <a class="navlink {{ request()->routeIs('services') ? 'active' : '' }}" href="{{ route('services') }}">Services</a>
+            <a class="navlink {{ request()->routeIs('pricing') ? 'active' : '' }}" href="{{ route('pricing') }}">Pricing</a>
             <a class="navlink {{ request()->routeIs('projects', 'projects.show') ? 'active' : '' }}" href="{{ route('projects') }}">Projects</a>
             <a class="navlink {{ request()->routeIs('experience') ? 'active' : '' }}" href="{{ route('experience') }}">Experience</a>
             <a class="navlink {{ request()->routeIs('blog', 'blog.show') ? 'active' : '' }}" href="{{ route('blog') }}">Blog</a>
@@ -41,6 +42,7 @@
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-brand' : '' }}">Home</a>
         <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'text-brand' : '' }}">About</a>
         <a href="{{ route('services') }}" class="{{ request()->routeIs('services') ? 'text-brand' : '' }}">Services</a>
+        <a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'text-brand' : '' }}">Pricing</a>
         <a href="{{ route('projects') }}" class="{{ request()->routeIs('projects', 'projects.show') ? 'text-brand' : '' }}">Projects</a>
         <a href="{{ route('experience') }}" class="{{ request()->routeIs('experience') ? 'text-brand' : '' }}">Experience</a>
         <a href="{{ route('blog') }}" class="{{ request()->routeIs('blog', 'blog.show') ? 'text-brand' : '' }}">Blog</a>

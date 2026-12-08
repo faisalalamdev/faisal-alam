@@ -58,6 +58,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Keeps NOW()/CURRENT_TIMESTAMP in the database aligned with the app timezone (Asia/Dhaka, UTC+6, no DST).
+            'timezone' => env('DB_TIMEZONE', '+06:00'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -78,6 +80,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Keeps NOW()/CURRENT_TIMESTAMP in the database aligned with the app timezone (Asia/Dhaka, UTC+6, no DST).
+            'timezone' => env('DB_TIMEZONE', '+06:00'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

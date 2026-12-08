@@ -13,7 +13,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5" />
             </svg><span>Blog posts</span></a><a href="{{ route('admin.services.index') }}" class="{{ $navItem('admin.services.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m13 3-9 11h7l-1 7 9-11h-7z" />
-            </svg><span>Services</span></a><a href="{{ route('admin.skills.index') }}" class="{{ $navItem('admin.skills.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            </svg><span>Services</span></a><a href="{{ route('admin.pricing.index') }}" class="{{ $navItem('admin.pricing.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12V4h8l10 10-8 8z" />
+                <circle cx="7.5" cy="8.5" r="1.5" />
+            </svg><span>Pricing</span></a><a href="{{ route('admin.skills.index') }}" class="{{ $navItem('admin.skills.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
             </svg><span>Skills</span></a><a href="{{ route('admin.experience.index') }}" class="{{ $navItem('admin.experience.*') }}"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" />

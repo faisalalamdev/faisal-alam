@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Experience;
 use App\Models\Post;
+use App\Models\PricingPlan;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Skill;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -39,6 +41,20 @@ class HomeController extends Controller
     {
         return view('frontend.pages.02_services', [
             'services' => Service::query()->visible()->get(),
+        ]);
+    }
+
+    public function pricing(): View
+    {
+        $plans = PricingPlan::query()->visible()->get();
+
+        return view('frontend.pages.07_pricing', [
+            'plansByCategory' => $plans->groupBy('category')->sortBy(function ($group, string $category) {
+                $position = array_search($category, PricingPlan::CATEGORIES, true);
+
+                return $position === false ? PHP_INT_MAX : $position;
+            }),
+            'plans' => $plans,
         ]);
     }
 
@@ -96,8 +112,15 @@ class HomeController extends Controller
         ]);
     }
 
-    public function contact(): View
+    public function contact(Request $request): View
     {
-        return view('frontend.pages.06_contact');
+        $plan = $request->filled('plan')
+            ? PricingPlan::query()->visible()->where('slug', (string) $request->query('plan'))->first()
+            : null;
+
+        return view('frontend.pages.06_contact', [
+            'selectedPlan' => $plan,
+            'budgetOptions' => PricingPlan::budgetOptions(),
+        ]);
     }
 }

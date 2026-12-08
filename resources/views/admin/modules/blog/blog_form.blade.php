@@ -9,6 +9,11 @@
     <div><label class="label" for="read">Read time </label><input class="field" id="read" name="read" placeholder="4 min"></div>
     <div class="sm:col-span-2"><label class="label" for="excerpt">Excerpt <span class=text-red-500>*</span> <small>(shown on the blog list)</small></label><textarea class="field" id="excerpt" name="excerpt" rows="2"></textarea></div>
   </div></div>
+  <div class="card"><div class="card-h"><h2>Search engine (SEO)</h2><span class="text-xs text-muted">Optional — falls back to the title and excerpt</span></div><div class="card-b grid gap-4">
+    <div><label class="label" for="metaTitle">Meta title <small data-count="metaTitle" data-max="60"></small></label><input class="field" id="metaTitle" name="metaTitle" maxlength="255" placeholder="Shown in Google results and browser tabs"></div>
+    <div><label class="label" for="metaDescription">Meta description <small data-count="metaDescription" data-max="160"></small></label><textarea class="field" id="metaDescription" name="metaDescription" rows="2" maxlength="320" placeholder="One or two sentences that make people want to click"></textarea></div>
+    <div><label class="label" for="metaKeywords">Keywords <small>(comma separated)</small></label><input class="field" id="metaKeywords" name="metaKeywords" maxlength="255" placeholder="laravel security, laravel authentication"></div>
+  </div></div>
   <div class="card"><div class="card-h"><h2>Content</h2><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-ghost btn-sm" data-add="p">+ Paragraph</button><button type="button" class="btn btn-ghost btn-sm" data-add="h">+ Heading</button><button type="button" class="btn btn-ghost btn-sm" data-add="ul">+ List</button><button type="button" class="btn btn-ghost btn-sm" data-add="code">+ Code</button></div></div><div class="card-b"><div id="blocks"></div></div></div>
  </div>
  <div class="space-y-4 xl:sticky xl:top-20">

@@ -3,8 +3,11 @@
     $ownerName = \Illuminate\Support\Str::before($site['siteTitle'], ' —') ?: $site['siteTitle'];
     $postImage = $post->image ? asset($post->image) : asset('assets/frontend/images/profile.jpg');
 @endphp
-@section('frontend_title', $post->title . ' | ' . $ownerName)
-@section('frontend_description', \Illuminate\Support\Str::limit($post->excerpt, 160))
+@section('frontend_title', $post->seoTitle() . ' | ' . $ownerName)
+@section('frontend_description', $post->seoDescription())
+@if ($post->meta_keywords)
+    @section('frontend_keywords', $post->meta_keywords)
+@endif
 @section('frontend_image', $postImage)
 @section('frontend_og_type', 'article')
 
@@ -20,7 +23,8 @@
             array_filter([
                 '@type' => 'BlogPosting',
                 'headline' => $post->title,
-                'description' => $post->excerpt,
+                'description' => $post->seoDescription(),
+                'keywords' => $post->meta_keywords ?: null,
                 'image' => $postImage,
                 'url' => route('blog.show', $post->slug),
                 'mainEntityOfPage' => route('blog.show', $post->slug),

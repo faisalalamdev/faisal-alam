@@ -86,15 +86,15 @@
                 <div class="grid sm:grid-cols-2 gap-4">
                     <label class="block">
                         <span class="text-sm text-muted">Subject</span>
-                        <input class="field mt-1" name="subject" value="{{ old('subject') }}" maxlength="190" placeholder="Project inquiry">
+                        <input class="field mt-1" name="subject" value="{{ old('subject', $selectedPlan ? $selectedPlan->name . ' (' . $selectedPlan->formattedPrice() . ' package)' : '') }}" maxlength="190" placeholder="Project inquiry">
                         <span data-error-for="subject" class="@error('subject') @else hidden @enderror block text-xs text-red-500 mt-1">@error('subject'){{ $message }}@enderror</span>
                     </label>
                     <label class="block">
                         <span class="text-sm text-muted">Budget (optional)</span>
                         <select class="field mt-1" name="budget">
                             <option value="">Select…</option>
-                            @foreach (['Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000+'] as $budget)
-                                <option @selected(old('budget') === $budget)>{{ $budget }}</option>
+                            @foreach ($budgetOptions as $budget)
+                                <option @selected(old('budget', $selectedPlan?->budgetLabel()) === $budget)>{{ $budget }}</option>
                             @endforeach
                         </select>
                     </label>

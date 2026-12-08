@@ -30,8 +30,10 @@
     else if (b.dataset.m === 'down' && blk.nextElementSibling) wrap.insertBefore(blk.nextElementSibling, blk);
   });
 
-  if (item) { ['title', 'slug', 'kind', 'date', 'read', 'excerpt', 'status'].forEach(k => { if (f[k]) f[k].value = item[k] || (k === 'status' ? 'published' : ''); }); }
-  else { f.date.value = new Date().toLocaleString('en', { month: 'short', year: 'numeric' }); f.read.value = '3 min'; }
+  if (item) { ['title', 'slug', 'kind', 'date', 'read', 'excerpt', 'metaTitle', 'metaDescription', 'metaKeywords', 'status'].forEach(k => { if (f[k]) f[k].value = item[k] || (k === 'status' ? 'published' : ''); }); }
+  else { f.date.value = new Date().toLocaleString('en', { month: 'short', year: 'numeric', timeZone: UI.TZ }); f.read.value = '3 min'; }
+  /* character counters for the SEO fields (Google shows roughly 60 / 160 characters) */
+  $$('[data-count]').forEach(c => { const el = f[c.dataset.count], max = +c.dataset.max; const upd = () => { const n = el.value.trim().length; c.textContent = `(${n}/${max})`; c.classList.toggle('text-red-500', n > max); }; el.addEventListener('input', upd); upd(); });
   f.title.addEventListener('input', () => { if (!slugTouched) f.slug.value = slugify(f.title.value); }); f.slug.addEventListener('input', () => slugTouched = true);
 
   f.addEventListener('submit', async (e) => {
@@ -44,7 +46,7 @@
     const body = $$('.block-card', wrap).map(d => { const t = $('select', d).value, raw = $('textarea', d).value.trim(); return { t, c: t === 'ul' ? raw.split('\n').map(x => x.trim()).filter(Boolean) : raw }; }).filter(b => Array.isArray(b.c) ? b.c.length : b.c);
     if (!body.length) { UI.toast('error', 'Add at least one content block'); ok = false; }
     if (!ok) { ($('.invalid', f) || $('#dzErr')).scrollIntoView({ behavior: 'smooth', block: 'center' }); return UI.toast('error', 'Please fix the highlighted fields'); }
-    const data = { title: v('title'), slug: f.slug.value, kind: v('kind'), date: v('date'), read: v('read'), excerpt: v('excerpt'), status: f.status.value, image, body };
+    const data = { title: v('title'), slug: f.slug.value, kind: v('kind'), date: v('date'), read: v('read'), excerpt: v('excerpt'), metaTitle: v('metaTitle'), metaDescription: v('metaDescription'), metaKeywords: v('metaKeywords'), status: f.status.value, image, body };
     try {
       const r = await UI.busy($('button[type=submit]', f), 'Saving…', () => item ? Store.update('posts', item.id, data) : Store.add('posts', data));
       toast('success', r.message); setTimeout(() => location.href = listUrl, 800);

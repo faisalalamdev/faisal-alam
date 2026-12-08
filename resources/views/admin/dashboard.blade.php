@@ -74,6 +74,12 @@
             'services.update' => route('admin.services.update', '__ID__'),
             'services.toggle' => route('admin.services.toggle', '__ID__'),
             'services.destroy' => route('admin.services.destroy', '__ID__'),
+            'pricing.index' => route('admin.pricing.index'),
+            'pricing.store' => route('admin.pricing.store'),
+            'pricing.edit' => route('admin.pricing.edit', '__ID__'),
+            'pricing.update' => route('admin.pricing.update', '__ID__'),
+            'pricing.toggle' => route('admin.pricing.toggle', '__ID__'),
+            'pricing.destroy' => route('admin.pricing.destroy', '__ID__'),
             'skills.store' => route('admin.skills.store'),
             'skills.update' => route('admin.skills.update', '__ID__'),
             'skills.destroy' => route('admin.skills.destroy', '__ID__'),
@@ -103,6 +109,8 @@
             'assetUrl' => asset('assets/backend') . '/',
             'routes' => $adminRoutes,
             'csrf' => csrf_token(),
+            'timezone' => config('app.timezone'),
+            'currency' => config('app.currency'),
         ];
         $adminPayload = array_merge([
             'user' => $adminUser?->toAdminArray() ?? [],

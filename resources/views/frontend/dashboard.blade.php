@@ -49,14 +49,16 @@
             'theme' => $site['defaultTheme'] ?: 'light',
             'contactUrl' => route('contact.store'),
             'pingUrl' => route('analytics.ping'),
+            'timezone' => config('app.timezone'),
         ];
     @endphp
 
     <title>{{ $metaTitle }}</title>
 
     <meta name="description" content="{{ $metaDescription }}">
-    @if ($site['metaKeywords'])
-        <meta name="keywords" content="{{ $site['metaKeywords'] }}">
+    @php($metaKeywords = html_entity_decode(trim($__env->yieldContent('frontend_keywords')), ENT_QUOTES | ENT_HTML5) ?: $site['metaKeywords'])
+    @if ($metaKeywords)
+        <meta name="keywords" content="{{ $metaKeywords }}">
     @endif
     <meta name="author" content="{{ $siteName }}">
     <meta name="robots" content="@yield('frontend_robots', 'index, follow')">
@@ -110,6 +112,8 @@
     </main>
 
     @include('frontend.layouts.footer')
+
+    @include('frontend.layouts.floating_actions')
 
     <script src="@versioned('assets/frontend/js/main.js')"></script>
     <script src="@versioned('assets/frontend/js/pages.js')"></script>

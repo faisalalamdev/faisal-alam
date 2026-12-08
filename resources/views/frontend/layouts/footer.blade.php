@@ -11,6 +11,7 @@
             <a class="hover:text-brand transition" href="{{ route('home') }}">Home</a>
             <a class="hover:text-brand transition" href="{{ route('about') }}">About</a>
             <a class="hover:text-brand transition" href="{{ route('services') }}">Services</a>
+            <a class="hover:text-brand transition" href="{{ route('pricing') }}">Pricing</a>
             <a class="hover:text-brand transition" href="{{ route('projects') }}">Projects</a>
             <a class="hover:text-brand transition" href="{{ route('experience') }}">Experience</a>
             <a class="hover:text-brand transition" href="{{ route('blog') }}">Blog</a>

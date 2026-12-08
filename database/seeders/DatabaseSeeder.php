@@ -4,8 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Seeders\Admin\AdminSeeder;
+use Database\Seeders\Content\BlogArticleSeeder;
 use Database\Seeders\Content\ExperienceSeeder;
 use Database\Seeders\Content\PostSeeder;
+use Database\Seeders\Content\PricingPlanSeeder;
 use Database\Seeders\Content\ProjectSeeder;
 use Database\Seeders\Content\ServiceSeeder;
 use Database\Seeders\Content\SettingSeeder;
@@ -34,7 +36,9 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             ProjectSeeder::class,
             PostSeeder::class,
+            BlogArticleSeeder::class,
             ServiceSeeder::class,
+            PricingPlanSeeder::class,
             SkillSeeder::class,
             ExperienceSeeder::class,
         ]);

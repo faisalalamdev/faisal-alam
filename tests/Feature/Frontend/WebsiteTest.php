@@ -21,7 +21,7 @@ it('serves an xml sitemap', function () {
 
 it('saves contact form messages', function () {
     $this->postJson('/contact', [
-        'name' => 'Jane', 'email' => 'jane@example.com', 'budget' => '$5,000+', 'message' => 'I need a new website.',
+        'name' => 'Jane', 'email' => 'jane@example.com', 'budget' => '৳75,000 – ৳1,50,000', 'message' => 'I need a new website.',
     ])->assertOk();
 
     expect(Message::query()->where('email', 'jane@example.com')->value('subject'))->toBe('Project inquiry');

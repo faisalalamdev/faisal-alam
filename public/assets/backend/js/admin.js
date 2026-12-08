@@ -4,10 +4,17 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const slugify = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  /* every date is shown in the site timezone (Bangladesh), whatever the browser's own timezone is */
+  const TZ = (window.ADMIN_CONFIG || {}).timezone || 'Asia/Dhaka';
   const fmtDate = (d, t) => {
     if (!d) return '—'; const x = new Date(d); if (isNaN(x)) return esc(d);
-    return x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + (t ? ' · ' + x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
+    return x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: TZ }) + (t ? ' · ' + x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '');
   };
+  /* money in the site currency, grouped Bangladeshi style: ৳1,20,000 */
+  const CUR = (window.ADMIN_CONFIG || {}).currency || { symbol: '৳' };
+  const taka = (n) => CUR.symbol + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(+n || 0));
+  /* { y, m } (m = 1–12) of a date in the site timezone */
+  const ym = (d) => { const p = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: TZ }).formatToParts(new Date(d)); const g = (k) => +p.find(x => x.type === k).value; return { y: g('year'), m: g('month') }; };
   const avatar = (name) => {
     const ini = String(name || 'U').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="80" height="80" rx="40" fill="url(#g)"/><text x="40" y="51" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff">${esc(ini)}</text></svg>`;
@@ -209,5 +216,5 @@
   /* form(): named access to controls (safe even for names like title/name/type) */
   const form = (el) => new Proxy(el, { get(t, p) { if (typeof p === 'string') { const c = t.elements && t.elements.namedItem(p); if (c) return c; } const v = t[p]; return typeof v === 'function' ? v.bind(t) : v; } });
 
-  window.UI = { form, $, $$, esc, slugify, fmtDate, avatar, img, toast, alert, confirmDelete, readImage, dropzone, hoverScroll, tagInput, modal, setErr, clearErrs, serverErrors, busy, validUrl, validEmail, strength, bindStrength, table, base, PLACEHOLDER };
+  window.UI = { form, $, $$, esc, slugify, fmtDate, ym, TZ, taka, avatar, img, toast, alert, confirmDelete, readImage, dropzone, hoverScroll, tagInput, modal, setErr, clearErrs, serverErrors, busy, validUrl, validEmail, strength, bindStrength, table, base, PLACEHOLDER };
 })();

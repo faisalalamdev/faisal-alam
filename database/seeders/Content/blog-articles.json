@@ -1,0 +1,1186 @@
+[
+  {
+    "title": "Laravel best practices for clean, maintainable applications",
+    "slug": "laravel-best-practices",
+    "kind": "Guide",
+    "published_at": "2026-12-01 10:00:00",
+    "excerpt": "The habits that keep a Laravel codebase easy to change a year after launch: thin controllers, Form Requests, Eloquent scopes, queues, configuration and tests.",
+    "meta_title": "Laravel Best Practices for Maintainable Applications",
+    "meta_description": "Practical Laravel best practices: thin controllers, Form Requests, Eloquent scopes, eager loading, config caching, queues and Pest tests — with code examples.",
+    "meta_keywords": "laravel best practices, laravel clean code, laravel form request, eloquent scopes, laravel maintainable code",
+    "body": [
+      {
+        "t": "p",
+        "c": "Most Laravel projects start clean. The trouble comes six months later, when a controller has grown to 400 lines, the same validation rules exist in three places and nobody wants to touch the checkout. None of the habits below are clever, but together they keep a codebase easy to change long after launch."
+      },
+      {
+        "t": "h",
+        "c": "Keep controllers thin"
+      },
+      {
+        "t": "p",
+        "c": "A controller should read the request, call the code that does the work and return a response. Validation belongs in a Form Request, reusable queries belong on the model, and multi-step business logic belongs in a small service or action class. When a controller method fits on one screen, it is easy to test and easy to review."
+      },
+      {
+        "t": "code",
+        "c": "class OrderController extends Controller\n{\n    public function store(StoreOrderRequest $request, PlaceOrder $placeOrder): RedirectResponse\n    {\n        $order = $placeOrder->handle($request->user(), $request->validated());\n\n        return to_route('orders.show', $order);\n    }\n}"
+      },
+      {
+        "t": "h",
+        "c": "Validate with Form Requests"
+      },
+      {
+        "t": "p",
+        "c": "Form Requests keep rules, custom messages and authorisation together, and they run before your controller code. Always build models from validated() data rather than the whole request, so a field you did not expect can never be written to the database."
+      },
+      {
+        "t": "code",
+        "c": "class StoreOrderRequest extends FormRequest\n{\n    public function authorize(): bool\n    {\n        return $this->user() !== null;\n    }\n\n    public function rules(): array\n    {\n        return [\n            'items' => ['required', 'array', 'min:1'],\n            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],\n            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:20'],\n            'delivery_zone' => ['required', Rule::in(['inside_dhaka', 'outside_dhaka'])],\n        ];\n    }\n}"
+      },
+      {
+        "t": "h",
+        "c": "Let Eloquent describe your domain"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use local scopes such as published() or visible() for queries you repeat, so the rule lives in one place.",
+          "Declare casts for booleans, dates, JSON columns and enums instead of converting values by hand.",
+          "Protect against mass assignment with $fillable or the #[Fillable] attribute — never unguard models globally.",
+          "Eager load relationships you know you will use with with(), and call Model::preventLazyLoading() outside production to catch N+1 queries early."
+        ]
+      },
+      {
+        "t": "code",
+        "c": "// AppServiceProvider::boot()\nModel::preventLazyLoading(! app()->isProduction());"
+      },
+      {
+        "t": "h",
+        "c": "Read settings from config, not env()"
+      },
+      {
+        "t": "p",
+        "c": "Call env() only inside files in the config folder. Once you run php artisan config:cache in production, the .env file is no longer loaded, so any env() call elsewhere quietly returns null. Add your own keys to config/services.php or a dedicated config file and read them with config()."
+      },
+      {
+        "t": "h",
+        "c": "Move slow work to queues"
+      },
+      {
+        "t": "p",
+        "c": "Sending emails, generating PDFs, resizing images and calling third-party APIs should not keep a visitor waiting. Dispatch a job, return the response immediately and let a queue worker handle the rest. Even the database queue driver is a big improvement over doing everything inside the request."
+      },
+      {
+        "t": "h",
+        "c": "Write the tests that protect revenue"
+      },
+      {
+        "t": "p",
+        "c": "You do not need 100% coverage. Start with feature tests for the flows that make or lose money: registration, checkout, payment callbacks and the admin actions your client uses every day. Laravel's HTTP testing helpers make these short to write, and Pest keeps them readable."
+      },
+      {
+        "t": "code",
+        "c": "it('creates a pending order for a signed-in customer', function () {\n    $user = User::factory()->create();\n    $product = Product::factory()->create(['price' => 1500, 'stock' => 5]);\n\n    $this->actingAs($user)\n        ->post('/orders', ['items' => [['product_id' => $product->id, 'quantity' => 2]], 'delivery_zone' => 'inside_dhaka'])\n        ->assertRedirect();\n\n    expect($user->orders()->first()->status)->toBe('pending');\n});"
+      },
+      {
+        "t": "h",
+        "c": "Make consistency automatic"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Run Laravel Pint so every file follows the same code style without debate.",
+          "Use the artisan make: commands so new classes land in the expected folders with the expected structure.",
+          "Keep dependencies few and up to date; every package is code you now maintain.",
+          "Run php artisan optimize as part of every deployment to cache config, routes, events and views."
+        ]
+      },
+      {
+        "t": "p",
+        "c": "None of this slows a project down. It is what lets you add the next feature in an afternoon instead of a week — and it is exactly what I follow on client projects."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/laravel-best-practices.webp",
+    "status": "published"
+  },
+  {
+    "title": "Laravel performance optimization: a practical checklist",
+    "slug": "laravel-performance-optimization",
+    "kind": "Checklist",
+    "published_at": "2026-12-02 10:00:00",
+    "excerpt": "Where Laravel apps actually lose time — database queries, missing indexes, uncached work and slow requests — and the fixes that make the biggest difference.",
+    "meta_title": "Laravel Performance Optimization Checklist",
+    "meta_description": "Speed up a Laravel app: fix N+1 queries, add the right indexes, cache expensive work, queue slow tasks and tune production deployment.",
+    "meta_keywords": "laravel performance, laravel optimization, laravel speed, n+1 query, laravel cache, laravel database index",
+    "body": [
+      {
+        "t": "p",
+        "c": "When a Laravel site feels slow, the framework is rarely the problem. In almost every project I audit, the time goes to the database, to work that could have been cached, or to tasks that should have run in the background. Measure first, then fix the biggest cost."
+      },
+      {
+        "t": "h",
+        "c": "1. Measure before you change anything"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use Laravel Telescope or Debugbar on your local machine to see every query a page runs and how long it takes.",
+          "Enable the slow query log on MySQL to find the queries that hurt in production.",
+          "Check real-user metrics such as Time to First Byte in PageSpeed Insights or your hosting dashboard, not only lab tests."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "2. Remove N+1 queries"
+      },
+      {
+        "t": "p",
+        "c": "The most common problem is loading a relationship inside a loop. Listing 50 orders with their customers can turn one query into 51. Eager loading fixes it, and selecting only the columns you need keeps memory use down."
+      },
+      {
+        "t": "code",
+        "c": "// 1 query for orders + 1 query for every customer (N+1)\n$orders = Order::latest()->take(50)->get();\n\n// 2 queries in total\n$orders = Order::query()\n    ->with('customer:id,name,phone')\n    ->latest()\n    ->take(50)\n    ->get(['id', 'customer_id', 'total', 'status', 'created_at']);"
+      },
+      {
+        "t": "p",
+        "c": "Use withCount() or withSum() instead of loading a whole relationship just to count or total it."
+      },
+      {
+        "t": "h",
+        "c": "3. Index the columns you filter and sort by"
+      },
+      {
+        "t": "p",
+        "c": "A query that filters by status and sorts by date will scan the whole table without an index. Add indexes for the columns used in where, orderBy and joins — and composite indexes when you always filter on the same pair."
+      },
+      {
+        "t": "code",
+        "c": "Schema::table('orders', function (Blueprint $table) {\n    $table->index(['status', 'created_at']);\n});"
+      },
+      {
+        "t": "h",
+        "c": "4. Cache work that does not change on every request"
+      },
+      {
+        "t": "p",
+        "c": "Menus, settings, category trees and dashboard totals are perfect candidates. Cache::remember() stores the result until it expires; Cache::flexible() can also serve a slightly stale value while it refreshes in the background, so no visitor waits for the rebuild."
+      },
+      {
+        "t": "code",
+        "c": "$categories = Cache::remember('nav.categories', now()->addHour(), fn () =>\n    Category::query()->whereNull('parent_id')->with('children')->orderBy('name')->get()\n);"
+      },
+      {
+        "t": "p",
+        "c": "Remember to forget the cache key when an admin changes the data, for example in a model observer or right after saving."
+      },
+      {
+        "t": "h",
+        "c": "5. Process big tables in chunks"
+      },
+      {
+        "t": "p",
+        "c": "Exports, reports and data fixes that call ->get() on a large table load everything into memory at once. Use chunkById() or lazyById() to work through records in batches."
+      },
+      {
+        "t": "h",
+        "c": "6. Queue anything slow"
+      },
+      {
+        "t": "p",
+        "c": "Emails, SMS, invoice PDFs, image conversion and API calls belong in queued jobs. The visitor gets an instant response and failed jobs can be retried automatically. Use Redis for the queue on busy sites, and Horizon if you want a dashboard for it."
+      },
+      {
+        "t": "h",
+        "c": "7. Tune production"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Run php artisan optimize on every deploy to cache configuration, routes, events and views.",
+          "Install dependencies with composer install --no-dev --optimize-autoloader.",
+          "Make sure OPcache is enabled on the server and that you are on a supported PHP version.",
+          "Use Redis for cache and sessions when the site has steady traffic.",
+          "Serve compiled, minified CSS and JS with long cache headers, and convert images to WebP."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "8. Paginate everything a user can list"
+      },
+      {
+        "t": "p",
+        "c": "Never return unbounded lists. paginate() or cursorPaginate() keep both the query and the HTML small, and cursor pagination stays fast even deep into large tables."
+      },
+      {
+        "t": "p",
+        "c": "Working through this list in order — measure, fix queries, add indexes, cache, queue — usually brings an admin page from several seconds to well under one, without touching the server."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/laravel-performance-optimization.webp",
+    "status": "published"
+  },
+  {
+    "title": "Laravel security checklist: authentication, authorization and common attacks",
+    "slug": "laravel-security-authentication",
+    "kind": "Checklist",
+    "published_at": "2026-12-03 10:00:00",
+    "excerpt": "Laravel protects you from a lot by default, but only if you use it correctly. A practical checklist covering login, permissions, input, uploads and production settings.",
+    "meta_title": "Laravel Security & Authentication Checklist",
+    "meta_description": "Secure a Laravel app: rate-limited login, policies and gates, mass assignment, XSS, SQL injection, CSRF, file uploads and safe production configuration.",
+    "meta_keywords": "laravel security, laravel authentication, laravel authorization, laravel policies, laravel csrf, laravel rate limiting",
+    "body": [
+      {
+        "t": "p",
+        "c": "Laravel ships with strong defaults: hashed passwords, CSRF protection, escaped Blade output and parameter binding in the query builder. Most security problems I find in Laravel projects come from stepping around those defaults. This is the checklist I use before every launch."
+      },
+      {
+        "t": "h",
+        "c": "Authentication"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use a first-party starter kit or Laravel Fortify instead of writing login, registration and password reset yourself.",
+          "Store passwords only with Hash::make() (bcrypt or argon2) — never encrypt or store them in plain text.",
+          "Rate limit login and password-reset routes so passwords cannot be guessed at speed.",
+          "Regenerate the session after login and invalidate it on logout.",
+          "Offer two-factor authentication for admin accounts; Fortify includes it."
+        ]
+      },
+      {
+        "t": "code",
+        "c": "// AppServiceProvider::boot()\nRateLimiter::for('login', function (Request $request) {\n    return Limit::perMinute(5)->by(Str::lower($request->input('email')).'|'.$request->ip());\n});\n\n// routes/web.php\nRoute::post('login', [LoginController::class, 'store'])->middleware('throttle:login');"
+      },
+      {
+        "t": "h",
+        "c": "Authorization"
+      },
+      {
+        "t": "p",
+        "c": "Being logged in is not the same as being allowed. Put ownership and role checks in policies, so a customer can only view their own orders and only staff can refund them. Check the policy in every controller action that reads or changes a record — a hidden button in the UI is not protection."
+      },
+      {
+        "t": "code",
+        "c": "class OrderPolicy\n{\n    public function view(User $user, Order $order): bool\n    {\n        return $user->id === $order->user_id || $user->isStaff();\n    }\n}\n\n// in the controller\nGate::authorize('view', $order);"
+      },
+      {
+        "t": "p",
+        "c": "In Laravel 13 you can also declare this on the controller with the #[Authorize] attribute."
+      },
+      {
+        "t": "h",
+        "c": "Input and output"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Validate every request, and create or update models only from $request->validated().",
+          "Keep $fillable (or #[Fillable]) limited to fields users may set — never role, is_admin or balance.",
+          "Print user content with {{ }} which escapes HTML. Use {!! !!} only for HTML you generated and trust.",
+          "When you must write raw SQL, pass values as bindings: whereRaw('price > ?', [$price]), never string concatenation.",
+          "Keep CSRF protection on for every form; Laravel 13 names this middleware PreventRequestForgery and adds origin-aware checks."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "File uploads"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Validate type and size with rules such as file, mimes:jpg,png,webp and max:2048.",
+          "Store uploads with a generated file name, never the name the user sent.",
+          "Keep private files (invoices, ID documents) on a non-public disk and serve them through a controller that checks permission, or a temporary signed URL.",
+          "Never allow uploaded files to be executed — no .php files in public folders."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Production configuration"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "APP_DEBUG=false and APP_ENV=production — debug pages reveal environment variables and code.",
+          "Keep .env out of Git and outside the public web root; point the web server at the public folder only.",
+          "Force HTTPS and set SESSION_SECURE_COOKIE=true.",
+          "Run composer audit regularly and keep Laravel and packages on supported versions.",
+          "Log failed logins and admin actions so you can investigate when something looks wrong."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Payments and webhooks"
+      },
+      {
+        "t": "p",
+        "c": "Never mark an order as paid because the browser came back to a success URL. Verify the transaction with the gateway's validation API on your server and compare the amount and transaction ID with your own record. Make webhook handlers idempotent so a repeated callback cannot double-process an order."
+      },
+      {
+        "t": "p",
+        "c": "Security is not a feature you add at the end. Most of this list costs minutes during development and saves days of clean-up later."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/laravel-security-authentication.webp",
+    "status": "published"
+  },
+  {
+    "title": "Building scalable Laravel applications: architecture that grows with you",
+    "slug": "scalable-laravel-applications",
+    "kind": "Guide",
+    "published_at": "2026-12-04 10:00:00",
+    "excerpt": "You do not need microservices to scale. How to structure a Laravel app so it handles more traffic, more data and more developers without a rewrite.",
+    "meta_title": "Building Scalable Laravel Applications",
+    "meta_description": "How to scale a Laravel app: stateless servers, Redis cache and sessions, queues, database indexes and read replicas, object storage and clean structure.",
+    "meta_keywords": "scalable laravel, laravel architecture, laravel scaling, laravel queues, laravel redis, laravel horizontal scaling",
+    "body": [
+      {
+        "t": "p",
+        "c": "Scalability is often treated as a problem for later. In practice, a few early decisions decide whether growth means adding a server or rewriting the app. Laravel already supports everything below — the work is in using it from the start."
+      },
+      {
+        "t": "h",
+        "c": "Keep the web servers stateless"
+      },
+      {
+        "t": "p",
+        "c": "To add a second server behind a load balancer, no request may depend on something stored on one machine. That means three things:"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Sessions in Redis or the database, not the file driver.",
+          "Cache in Redis (or Memcached), so every server sees the same values and cache locks work.",
+          "Uploaded files on object storage such as Amazon S3 or a compatible service through Laravel's Storage facade, not the local disk."
+        ]
+      },
+      {
+        "t": "code",
+        "c": "SESSION_DRIVER=redis\nCACHE_STORE=redis\nQUEUE_CONNECTION=redis\nFILESYSTEM_DISK=s3"
+      },
+      {
+        "t": "p",
+        "c": "Because Laravel abstracts all of these, the change is mostly configuration — as long as your code uses Storage::put() and Cache instead of writing to paths directly."
+      },
+      {
+        "t": "h",
+        "c": "Push work out of the request"
+      },
+      {
+        "t": "p",
+        "c": "A request that sends emails, talks to three APIs and builds a PDF will not scale, however big the server. Queue it. Queues absorb traffic spikes, retry failures and let you add workers independently of web servers. Laravel 13 lets you set the connection and queue per job class in one place with Queue::route(), and job attributes such as #[Tries] and #[Backoff] keep retry rules next to the job."
+      },
+      {
+        "t": "code",
+        "c": "#[Tries(5)]\n#[Backoff(10, 60, 300)]\nclass SendOrderSms implements ShouldQueue\n{\n    use Queueable;\n\n    public function __construct(public Order $order) {}\n\n    public function handle(SmsGateway $sms): void\n    {\n        $sms->send($this->order->phone, \"Order #{$this->order->id} confirmed.\");\n    }\n}"
+      },
+      {
+        "t": "h",
+        "c": "Treat the database as the real bottleneck"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Index foreign keys and the columns you filter and sort by; check slow queries with EXPLAIN.",
+          "Paginate every list and avoid loading large tables into memory.",
+          "Cache expensive aggregates such as dashboard totals instead of recalculating them on every page view.",
+          "When reads dominate, configure read and write connections in config/database.php so SELECT queries go to a replica.",
+          "Archive or summarise old rows such as logs and analytics so hot tables stay small."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Schedule safely across servers"
+      },
+      {
+        "t": "p",
+        "c": "Once several servers run the scheduler, a nightly report could run once per server. Use onOneServer() for tasks that must run once, and withoutOverlapping() for long tasks that should never run twice at the same time."
+      },
+      {
+        "t": "code",
+        "c": "Schedule::command('reports:daily')->dailyAt('02:00')->onOneServer();\nSchedule::command('orders:sync-courier')->everyFiveMinutes()->withoutOverlapping();"
+      },
+      {
+        "t": "p",
+        "c": "Note that the scheduler follows your app timezone — for a Bangladesh business, set it to Asia/Dhaka so 02:00 really means 2 AM in Dhaka."
+      },
+      {
+        "t": "h",
+        "c": "Scale the codebase, not just the servers"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Group code by feature (Orders, Catalog, Billing) once the app grows beyond a handful of models.",
+          "Put business operations in single-purpose action or service classes that controllers, jobs and commands can share.",
+          "Use events and listeners for side effects such as notifications, so the core flow stays readable.",
+          "Protect behaviour with feature tests so refactoring is safe."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Watch it in production"
+      },
+      {
+        "t": "p",
+        "c": "You cannot scale what you cannot see. Laravel Pulse shows slow requests, queries, jobs and busy users on a dashboard; Horizon monitors Redis queues; and error tracking tells you when something breaks before customers do."
+      },
+      {
+        "t": "p",
+        "c": "Start simple — one server, a database queue, good indexes — but keep the app stateless and the slow work queued. Then scaling becomes a configuration change, not a rewrite."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/scalable-laravel-applications.webp",
+    "status": "published"
+  },
+  {
+    "title": "Building a Laravel e-commerce website for Bangladesh",
+    "slug": "laravel-ecommerce-development-bangladesh",
+    "kind": "Guide",
+    "published_at": "2026-12-05 10:00:00",
+    "excerpt": "The architecture behind a reliable custom store: products and stock, orders that keep their prices, local payment gateways, Cash on Delivery and delivery zones.",
+    "meta_title": "Laravel E-commerce Development for Bangladesh",
+    "meta_description": "Build a custom Laravel store for Bangladesh: stock design, safe checkout with transactions, bKash/SSLCommerz verification, COD and delivery zones.",
+    "meta_keywords": "laravel ecommerce, laravel ecommerce bangladesh, custom ecommerce website, sslcommerz laravel, bkash laravel, laravel checkout",
+    "body": [
+      {
+        "t": "p",
+        "c": "Ready-made platforms are a good start for many shops. A custom Laravel store makes sense when the business has rules a plugin cannot express: wholesale and retail prices, stock across branches, custom delivery charges or an order workflow tied to a courier. Here is how I structure one."
+      },
+      {
+        "t": "h",
+        "c": "Model the catalogue around real stock"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "products hold the shared information: name, slug, description, category and images.",
+          "product_variants hold what is actually sold and counted: SKU, size or colour, price and stock quantity.",
+          "Store money as whole numbers in an integer column (taka, or paisa if you need decimals) — never as floats.",
+          "Index slug, SKU and category columns; they are used on almost every page."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Orders must remember what was sold"
+      },
+      {
+        "t": "p",
+        "c": "Prices and product names change. An order placed last month must still show what the customer paid. Copy the name, SKU, unit price and quantity into order_items when the order is placed instead of reading them from the product later. Keep a clear status for every order — pending, paid, processing, shipped, delivered, cancelled — ideally as a PHP enum cast on the model."
+      },
+      {
+        "t": "h",
+        "c": "Checkout without overselling"
+      },
+      {
+        "t": "p",
+        "c": "Two customers can try to buy the last item at the same moment. Run the checkout inside a database transaction and lock the variant rows while you check and reduce stock."
+      },
+      {
+        "t": "code",
+        "c": "$order = DB::transaction(function () use ($cart, $customer) {\n    $variants = ProductVariant::query()\n        ->whereIn('id', $cart->pluck('variant_id'))\n        ->lockForUpdate()\n        ->get()\n        ->keyBy('id');\n\n    foreach ($cart as $line) {\n        if ($variants[$line['variant_id']]->stock < $line['quantity']) {\n            throw ValidationException::withMessages(['cart' => 'Some items just went out of stock.']);\n        }\n    }\n\n    $order = $customer->orders()->create(['status' => OrderStatus::Pending, 'total' => $cart->sum('line_total')]);\n\n    foreach ($cart as $line) {\n        $variant = $variants[$line['variant_id']];\n        $order->items()->create([\n            'variant_id' => $variant->id,\n            'name' => $variant->product->name,\n            'sku' => $variant->sku,\n            'unit_price' => $variant->price,\n            'quantity' => $line['quantity'],\n        ]);\n        $variant->decrement('stock', $line['quantity']);\n    }\n\n    return $order;\n});"
+      },
+      {
+        "t": "h",
+        "c": "Local payments, verified on the server"
+      },
+      {
+        "t": "p",
+        "c": "Bangladeshi customers expect bKash, Nagad, cards through a gateway like SSLCommerz — and Cash on Delivery. Whatever the gateway, the rule is the same: the redirect back to your site is not proof of payment. Call the gateway's validation or query API from your server, compare the transaction ID and amount with your order, and only then mark it paid. Handle the IPN or webhook too, and make the handler idempotent so a repeated callback does nothing harmful."
+      },
+      {
+        "t": "p",
+        "c": "I walk through this flow step by step in my article on taking SSLCommerz payments safely in Laravel."
+      },
+      {
+        "t": "h",
+        "c": "Delivery zones and Cash on Delivery"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Keep delivery charges in a table (for example inside Dhaka, outside Dhaka, specific districts) so the client can change them without a developer.",
+          "Treat COD as its own payment method: the order is confirmed but unpaid until the courier collects the money.",
+          "Store the courier and tracking number on the order, and queue status SMS so checkout never waits for the SMS gateway."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "The admin is half the product"
+      },
+      {
+        "t": "p",
+        "c": "Shop owners live in the admin panel. Give them fast order search and filters by status and date, one-click status changes that notify the customer, low-stock alerts, printable invoices and simple sales reports. Role-based access lets staff process orders without seeing revenue figures."
+      },
+      {
+        "t": "h",
+        "c": "Before launch"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Place real test orders with every payment method, including failed and cancelled payments.",
+          "Test two buyers competing for the last item.",
+          "Confirm emails, SMS and invoices show the right amounts in ৳.",
+          "Check the checkout on a low-end Android phone over mobile data — that is how most customers will buy."
+        ]
+      },
+      {
+        "t": "p",
+        "c": "A custom store costs more up front than a plugin-based one, but when the workflow fits the business exactly, it pays that back in saved time every single day."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/laravel-ecommerce-development-bangladesh.webp",
+    "status": "published"
+  },
+  {
+    "title": "What's new in Laravel 13: the features worth using today",
+    "slug": "laravel-13-new-features",
+    "kind": "Explainer",
+    "published_at": "2026-12-06 10:00:00",
+    "excerpt": "Laravel 13 is a smooth upgrade with a lot to like: PHP attributes across the framework, Cache::touch, queue routing, JSON:API resources and a first-party AI SDK.",
+    "meta_title": "Laravel 13 New Features: What's Worth Using",
+    "meta_description": "Laravel 13 in practice: PHP 8.3, PHP attributes for models, controllers and jobs, Cache::touch, Queue::route, JSON:API resources, the AI SDK and support dates.",
+    "meta_keywords": "laravel 13, laravel 13 features, laravel 13 attributes, laravel ai sdk, laravel 13 upgrade, php 8.3",
+    "body": [
+      {
+        "t": "p",
+        "c": "Laravel 13 was released on 17 March 2026. It continues the yearly release cycle and, like Laravel 12, keeps breaking changes to a minimum, so most applications can upgrade with little code change. This website runs on Laravel 13, and these are the features I find most useful in real projects."
+      },
+      {
+        "t": "h",
+        "c": "PHP 8.3 is now the minimum"
+      },
+      {
+        "t": "p",
+        "c": "Laravel 13 requires PHP 8.3 or newer and supports up to PHP 8.5. Check your hosting before upgrading — on shared cPanel hosting the PHP version is usually a dropdown in the control panel."
+      },
+      {
+        "t": "h",
+        "c": "PHP attributes across the framework"
+      },
+      {
+        "t": "p",
+        "c": "The biggest day-to-day change is optional: configuration that used to live in class properties can now be declared with PHP attributes. Models are a good example — the blog post model on this site declares its fillable fields this way:"
+      },
+      {
+        "t": "code",
+        "c": "use Illuminate\\Database\\Eloquent\\Attributes\\Fillable;\n\n#[Fillable(['title', 'slug', 'excerpt', 'body', 'status', 'published_at'])]\nclass Post extends Model\n{\n    // ...\n}"
+      },
+      {
+        "t": "p",
+        "c": "Controllers can declare middleware and authorization with #[Middleware] and #[Authorize], and queue jobs can declare retry behaviour with #[Tries], #[Backoff], #[Timeout] and #[FailOnTimeout]. The old property-based style still works, so you can adopt attributes gradually."
+      },
+      {
+        "t": "code",
+        "c": "#[Tries(3)]\n#[Timeout(120)]\nclass GenerateInvoicePdf implements ShouldQueue\n{\n    // ...\n}"
+      },
+      {
+        "t": "h",
+        "c": "Cache::touch()"
+      },
+      {
+        "t": "p",
+        "c": "Extending the lifetime of a cached item used to mean reading it and storing it again. Cache::touch() extends the TTL of an existing item without fetching its value — handy for sliding expiry on things like draft carts or recently viewed items."
+      },
+      {
+        "t": "code",
+        "c": "Cache::touch(\"cart:{$sessionId}\", now()->addHours(2));"
+      },
+      {
+        "t": "h",
+        "c": "Queue routing in one place"
+      },
+      {
+        "t": "p",
+        "c": "Instead of setting the connection and queue every time you dispatch a job, Queue::route() sets the defaults per job class, usually in a service provider. Dispatching code stays clean and the routing rules live in one file."
+      },
+      {
+        "t": "code",
+        "c": "Queue::route(SendOrderSms::class, connection: 'redis', queue: 'notifications');"
+      },
+      {
+        "t": "h",
+        "c": "JSON:API resources"
+      },
+      {
+        "t": "p",
+        "c": "Laravel 13 adds first-party support for the JSON:API specification: resource serialization, relationships, sparse fieldsets, links and the correct response headers. If you build APIs for mobile apps or partners that expect JSON:API, you no longer need a third-party package."
+      },
+      {
+        "t": "h",
+        "c": "Laravel AI SDK and vector search"
+      },
+      {
+        "t": "p",
+        "c": "The first-party AI SDK gives one provider-agnostic API for text generation, tool-calling agents, embeddings, images, audio and vector stores. Paired with the new whereVectorSimilarTo() query method (documented for PostgreSQL with pgvector), it makes features like semantic product search or answering questions from your own documentation realistic for normal business apps."
+      },
+      {
+        "t": "h",
+        "c": "PreventRequestForgery"
+      },
+      {
+        "t": "p",
+        "c": "The CSRF middleware is now formalised as PreventRequestForgery. It still supports token-based CSRF protection and adds origin-aware request checks. If your app references the old middleware class by name — for example in tests or exclusions — check the upgrade guide."
+      },
+      {
+        "t": "h",
+        "c": "Support timeline"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Released: 17 March 2026.",
+          "Bug fixes until Q3 2027.",
+          "Security fixes until 17 March 2028."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Should you upgrade?"
+      },
+      {
+        "t": "p",
+        "c": "If you are on Laravel 12, there is no rush — it still receives security fixes — but the upgrade is light and the new attributes make code noticeably tidier. If you are on Laravel 11 or older, those versions no longer receive security fixes, so plan an upgrade path now. Upgrade on a staging copy first, run your test suite, and read the official upgrade guide for the handful of low-impact changes."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/laravel-13-new-features.webp",
+    "status": "published"
+  },
+  {
+    "title": "Planning a WordPress website that is easy to manage",
+    "slug": "wordpress-website-development-guide",
+    "kind": "Guide",
+    "published_at": "2026-12-06 15:00:00",
+    "excerpt": "Choosing a theme, the editor, plugins and content structure so a WordPress site stays fast, secure and easy for the owner to update for years.",
+    "meta_title": "WordPress Website Development: Planning Guide",
+    "meta_description": "Plan a WordPress website the right way: block vs classic themes, child themes, choosing plugins, custom post types, staging and a clean handover.",
+    "meta_keywords": "wordpress website development, wordpress development guide, wordpress child theme, custom post type, wordpress plugins",
+    "body": [
+      {
+        "t": "p",
+        "c": "WordPress is the quickest way to give a business a website it can run on its own. But a site built in a hurry — a heavy theme, twenty plugins and pages edited directly in code — becomes slow and fragile within a year. A little planning up front avoids that."
+      },
+      {
+        "t": "h",
+        "c": "Start from the content, not the theme"
+      },
+      {
+        "t": "p",
+        "c": "List what the site must publish and who will update it: services, team members, projects, testimonials, blog posts, job openings. Anything that repeats with the same fields is a content type of its own, not just another page. Knowing this first decides the theme, the plugins and how easy editing will be later."
+      },
+      {
+        "t": "h",
+        "c": "Choose the theme carefully"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Block themes work with the Site Editor, so headers, footers and templates can be edited visually without code.",
+          "A lightweight classic theme is still a good choice when the site relies on a page builder or older plugins.",
+          "Avoid all-in-one themes that bundle sliders, builders and dozens of features you will never use — they slow every page.",
+          "Never use nulled (pirated) themes or plugins; they are a common source of malware."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Customise with a child theme"
+      },
+      {
+        "t": "p",
+        "c": "If you change theme files directly, the next theme update overwrites your work. A child theme holds your changes safely. For block themes, much of the styling can also live in the child theme's theme.json."
+      },
+      {
+        "t": "code",
+        "c": "<?php\n// wp-content/themes/mytheme-child/functions.php\nadd_action('wp_enqueue_scripts', function () {\n    wp_enqueue_style(\n        'mytheme-child',\n        get_stylesheet_uri(),\n        [],\n        wp_get_theme()->get('Version')\n    );\n});"
+      },
+      {
+        "t": "h",
+        "c": "Give repeating content its own post type"
+      },
+      {
+        "t": "p",
+        "c": "A Projects or Services section is far easier to manage as a custom post type than as a long page the owner has to edit carefully. Register it in a small plugin (not the theme), so the content survives a future redesign."
+      },
+      {
+        "t": "code",
+        "c": "<?php\n/* Plugin Name: Site Content Types */\nadd_action('init', function () {\n    register_post_type('project', [\n        'label' => 'Projects',\n        'public' => true,\n        'has_archive' => true,\n        'menu_icon' => 'dashicons-portfolio',\n        'show_in_rest' => true, // enables the block editor\n        'supports' => ['title', 'editor', 'thumbnail', 'excerpt'],\n        'rewrite' => ['slug' => 'projects'],\n    ]);\n});"
+      },
+      {
+        "t": "p",
+        "c": "After registering a new post type, visit Settings → Permalinks and click Save once so WordPress refreshes its URL rules."
+      },
+      {
+        "t": "h",
+        "c": "Pick plugins by quality, not quantity"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Prefer plugins that are actively maintained, tested with the current WordPress version and widely used.",
+          "Do not install two plugins that do the same job (two SEO plugins, two caching plugins).",
+          "Ask whether a small snippet would do the job instead of a whole plugin.",
+          "Remove plugins you deactivate — inactive code can still be a security risk."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Build on staging, launch carefully"
+      },
+      {
+        "t": "p",
+        "c": "Build and test on a staging copy, then move the finished site to the live domain. Before launch, check forms actually deliver email, permalinks work, the site is responsive on real phones, SSL is active, and Settings → Reading → Discourage search engines is turned off."
+      },
+      {
+        "t": "h",
+        "c": "Hand over properly"
+      },
+      {
+        "t": "p",
+        "c": "The owner should get an administrator login, a separate editor account for daily work, a walkthrough of how to add and edit content, and a full backup. A site the owner can confidently update is one they will keep using — and that is the whole point of choosing WordPress."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/wordpress-website-development-guide.webp",
+    "status": "published"
+  },
+  {
+    "title": "WordPress speed optimization: what actually makes a difference",
+    "slug": "wordpress-speed-optimization",
+    "kind": "Checklist",
+    "published_at": "2026-12-07 10:00:00",
+    "excerpt": "Hosting, caching, images, plugins and Core Web Vitals — the WordPress performance fixes that genuinely move PageSpeed scores and load times.",
+    "meta_title": "WordPress Speed Optimization Checklist",
+    "meta_description": "Make WordPress fast: better hosting and PHP, page and object caching, WebP images, fewer plugins, lean scripts and fonts, and a clean database.",
+    "meta_keywords": "wordpress speed optimization, wordpress performance, core web vitals, wordpress caching, wordpress pagespeed, speed up wordpress",
+    "body": [
+      {
+        "t": "p",
+        "c": "A slow site loses visitors before they read a word, and Google uses page experience signals in ranking. The good news is that most WordPress speed problems have the same handful of causes. Work through them in this order."
+      },
+      {
+        "t": "h",
+        "c": "Measure the right things"
+      },
+      {
+        "t": "p",
+        "c": "Test key pages — the home page, a product or service page and a blog post — in PageSpeed Insights. Focus on the Core Web Vitals: Largest Contentful Paint (how fast the main content appears), Interaction to Next Paint (how quickly the page responds to taps and clicks) and Cumulative Layout Shift (how much the layout jumps). The field data at the top comes from real Chrome users and matters more than the lab score."
+      },
+      {
+        "t": "h",
+        "c": "1. Hosting and PHP version"
+      },
+      {
+        "t": "p",
+        "c": "No plugin can fix a slow server. Choose hosting with enough resources and data centres close to your visitors — for a Bangladeshi audience, a server in Singapore or a BDIX-connected local host is usually much faster than one in the US. Run a currently supported PHP version; each major release brings real speed improvements."
+      },
+      {
+        "t": "h",
+        "c": "2. Page caching"
+      },
+      {
+        "t": "p",
+        "c": "Without caching, WordPress builds every page with PHP and database queries on every visit. A page cache serves a ready-made HTML file instead. Use your host's server-level cache if it has one (LiteSpeed, Nginx), otherwise a single well-maintained caching plugin. Exclude cart, checkout and account pages on WooCommerce stores."
+      },
+      {
+        "t": "h",
+        "c": "3. Object caching for dynamic sites"
+      },
+      {
+        "t": "p",
+        "c": "Stores, membership sites and busy admin areas run many repeated database queries that page caching cannot help with. A persistent object cache such as Redis keeps those results in memory between requests."
+      },
+      {
+        "t": "h",
+        "c": "4. Images"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Upload images at the size they are displayed — a 4000-pixel photo in a 600-pixel column wastes bandwidth.",
+          "Serve WebP (supported by WordPress since 5.8) or AVIF (since 6.5); a converter plugin can create them automatically.",
+          "Keep native lazy loading for images below the fold, but not for the main hero image — it should load first.",
+          "Always keep width and height attributes so the layout does not jump as images load."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "5. Fewer plugins, lighter pages"
+      },
+      {
+        "t": "p",
+        "c": "Every plugin can add CSS, JavaScript and database queries to every page. Audit the plugin list: remove anything unused, replace heavy plugins with lighter ones, and avoid loading sliders, animation libraries and social widgets on pages that do not use them."
+      },
+      {
+        "t": "h",
+        "c": "6. Scripts and fonts"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Defer non-critical JavaScript so it does not block the first paint.",
+          "Limit web fonts to one or two families and the weights you use; host them locally and use font-display: swap.",
+          "Load chat widgets, maps and embedded videos only when the visitor interacts with them."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "7. Keep the database lean"
+      },
+      {
+        "t": "p",
+        "c": "Old post revisions, expired transients and leftovers from deleted plugins slow down queries over time. Limit revisions in wp-config.php and check how much data is autoloaded on every request — Site Health warns when it is too large."
+      },
+      {
+        "t": "code",
+        "c": "// wp-config.php — keep the last 5 revisions of each post\ndefine('WP_POST_REVISIONS', 5);\n\n-- size of options loaded on every request (adjust the wp_ table prefix)\nSELECT ROUND(SUM(LENGTH(option_value)) / 1024) AS autoload_kb\nFROM wp_options\nWHERE autoload IN ('yes', 'on', 'auto-on', 'auto');"
+      },
+      {
+        "t": "h",
+        "c": "8. Use a CDN for global audiences"
+      },
+      {
+        "t": "p",
+        "c": "If visitors come from several countries, a CDN serves static files from locations near them. For a mainly local audience, a fast nearby server often matters more than a CDN."
+      },
+      {
+        "t": "p",
+        "c": "After each change, test again. Done in this order, most sites move from a red PageSpeed score to green without a redesign."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/wordpress-speed-optimization.webp",
+    "status": "published"
+  },
+  {
+    "title": "WordPress security and maintenance: a practical routine",
+    "slug": "wordpress-security-maintenance",
+    "kind": "Checklist",
+    "published_at": "2026-12-07 15:00:00",
+    "excerpt": "Most hacked WordPress sites were not targeted — they were simply out of date. A realistic security setup and a weekly, monthly and quarterly maintenance routine.",
+    "meta_title": "WordPress Security & Maintenance Checklist",
+    "meta_description": "Protect WordPress: updates, 2FA logins, least-privilege roles, wp-config hardening, off-site backups and a weekly, monthly and quarterly routine.",
+    "meta_keywords": "wordpress security, wordpress maintenance, wordpress hardening, wordpress backup, secure wordpress, wordpress updates",
+    "body": [
+      {
+        "t": "p",
+        "c": "WordPress core is well maintained and has a dedicated security team. Most compromised sites are not victims of clever attacks — they run an outdated plugin with a known vulnerability, use a weak admin password or installed a nulled theme. A simple routine prevents nearly all of it."
+      },
+      {
+        "t": "h",
+        "c": "Updates are your first defence"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Keep WordPress core, themes and plugins updated; enable automatic updates for minor core releases and trusted plugins.",
+          "Delete themes and plugins you do not use — even deactivated code can be exploited.",
+          "Replace plugins that have not been updated in a long time or were removed from the official directory.",
+          "Test major updates on a staging copy first, especially on WooCommerce stores."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Lock down logins"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use unique, long passwords and a password manager for every account.",
+          "Turn on two-factor authentication for every administrator.",
+          "Limit login attempts, through your security plugin or at server level.",
+          "Do not use 'admin' as a username, and remove old accounts of former staff and developers."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Give people only the access they need"
+      },
+      {
+        "t": "p",
+        "c": "Not everyone needs to be an Administrator. Content writers should be Authors or Editors, and shop staff on WooCommerce can use the Shop Manager role. Fewer admin accounts means fewer high-value targets."
+      },
+      {
+        "t": "h",
+        "c": "Harden wp-config.php"
+      },
+      {
+        "t": "code",
+        "c": "// Stop theme and plugin files being edited from the dashboard\ndefine('DISALLOW_FILE_EDIT', true);\n\n// Force HTTPS for logins and the admin area\ndefine('FORCE_SSL_ADMIN', true);\n\n// Never show PHP errors to visitors on a live site\ndefine('WP_DEBUG', false);"
+      },
+      {
+        "t": "p",
+        "c": "Also make sure the security keys and salts in wp-config.php are unique (generate them from the official WordPress salt generator), and that the file is not readable by other users on the server."
+      },
+      {
+        "t": "h",
+        "c": "Backups you have actually tested"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Back up both the files and the database — automatically, daily for active sites.",
+          "Store copies off the server (cloud storage), not only on the same hosting account.",
+          "Keep several restore points, not just the latest one; an infection may be noticed late.",
+          "Test a restore every few months. A backup you have never restored is only a hope."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Extra layers worth having"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "HTTPS everywhere with a valid SSL certificate.",
+          "A web application firewall, from your host, a CDN or a security plugin.",
+          "Uptime monitoring so you hear about downtime before your customers do.",
+          "File-change and malware scanning on a schedule."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "A realistic maintenance routine"
+      },
+      {
+        "t": "p",
+        "c": "Weekly: apply updates, check that backups completed, glance at uptime and security alerts. Monthly: test the contact form and checkout, review user accounts, check Site Health and page speed. Quarterly: restore a backup to staging, review the plugin list and remove what is no longer needed, and check that the PHP version is still supported."
+      },
+      {
+        "t": "p",
+        "c": "Thirty minutes of maintenance a week costs far less than cleaning up a hacked site — and keeps search rankings, customer trust and sales intact."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/wordpress-security-maintenance.webp",
+    "status": "published"
+  },
+  {
+    "title": "WooCommerce customization done right: hooks, not hacks",
+    "slug": "woocommerce-customization-guide",
+    "kind": "Guide",
+    "published_at": "2026-12-08 10:00:00",
+    "excerpt": "How to customise a WooCommerce store without breaking it on the next update: hooks, template overrides, the block checkout, HPOS-safe order code and local delivery setup.",
+    "meta_title": "WooCommerce Customization Guide: Hooks, Not Hacks",
+    "meta_description": "Customise WooCommerce safely: hooks, child-theme template overrides, the block checkout, HPOS-compatible order code and Bangladesh delivery zones.",
+    "meta_keywords": "woocommerce customization, woocommerce development, woocommerce hooks, woocommerce template override, woocommerce hpos, woocommerce bangladesh",
+    "body": [
+      {
+        "t": "p",
+        "c": "WooCommerce can be shaped to fit almost any shop. The difference between a store that updates smoothly and one that breaks every few months is how it was customised. The rule is simple: never edit WooCommerce's own files — change behaviour from the outside."
+      },
+      {
+        "t": "h",
+        "c": "Use actions and filters first"
+      },
+      {
+        "t": "p",
+        "c": "WooCommerce exposes hundreds of hooks. Actions let you add output or run code at a point in the page; filters let you change a value before it is used. Put this code in a small custom plugin or a child theme, never in the WooCommerce plugin folder."
+      },
+      {
+        "t": "code",
+        "c": "<?php\n// Change the add-to-cart button text on single product pages\nadd_filter('woocommerce_product_single_add_to_cart_text', function () {\n    return __('Order now', 'mytheme');\n});\n\n// Show a delivery note above the add-to-cart button\nadd_action('woocommerce_before_add_to_cart_button', function () {\n    echo '<p class=\"delivery-note\">Delivery inside Dhaka in 1–2 days. Cash on Delivery available.</p>';\n});"
+      },
+      {
+        "t": "h",
+        "c": "Override templates only when you must"
+      },
+      {
+        "t": "p",
+        "c": "To change markup that hooks cannot reach, copy the template from the plugin's templates folder into your child theme under a woocommerce folder, keeping the same path, and edit the copy. Keep overrides few and small: when WooCommerce updates a template, your copy becomes outdated. WooCommerce → Status lists every outdated override so you can review it."
+      },
+      {
+        "t": "h",
+        "c": "Know which checkout you are customising"
+      },
+      {
+        "t": "p",
+        "c": "New stores use the block-based Cart and Checkout by default. Many older tutorials use classic hooks such as woocommerce_checkout_fields, which only affect the classic shortcode checkout. For the block checkout, use the extensibility APIs WooCommerce provides for blocks — for example its API for adding additional checkout fields — or deliberately switch those pages back to the classic shortcode if a required plugin does not support blocks yet. Decide this before building, not after."
+      },
+      {
+        "t": "h",
+        "c": "Write order code that works with HPOS"
+      },
+      {
+        "t": "p",
+        "c": "High-Performance Order Storage keeps orders in dedicated tables instead of the posts table, and it is the default for new stores. Code that reads orders with get_post_meta() or WP_Query breaks on HPOS. Use WooCommerce's own CRUD functions, which work with both storage modes."
+      },
+      {
+        "t": "code",
+        "c": "<?php\n$order = wc_get_order($order_id);\n\n$order->update_meta_data('_courier_tracking', $tracking_number);\n$order->set_status('completed', 'Delivered by courier.');\n$order->save();\n\n// Query orders the HPOS-safe way\n$orders = wc_get_orders(['status' => 'processing', 'limit' => 50]);"
+      },
+      {
+        "t": "h",
+        "c": "Set it up for Bangladesh"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Shipping zones with separate flat rates for inside Dhaka and outside Dhaka, plus free shipping above a minimum order if the shop offers it.",
+          "Cash on Delivery enabled, with clear text about when delivery charges are collected.",
+          "A local payment gateway such as SSLCommerz, bKash or Nagad, using the provider's official plugin wherever one exists, tested in sandbox mode first.",
+          "Currency set to Bangladeshi Taka (৳) under WooCommerce → Settings → General, with the decimal setting matching how you price products.",
+          "Phone number required at checkout — couriers depend on it."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Keep the store fast and maintainable"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Avoid stacking many small plugins for features a few lines of hook code can provide.",
+          "Exclude cart, checkout and my-account pages from page caching.",
+          "Test every change on staging with real test orders before it goes live.",
+          "Document your customisations so the next developer knows where the code lives."
+        ]
+      },
+      {
+        "t": "p",
+        "c": "Customised this way, a WooCommerce store keeps receiving security and feature updates without surprises — which is exactly what a growing shop needs."
+      }
+    ],
+    "read_time": "3 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/woocommerce-customization-guide.webp",
+    "status": "published"
+  },
+  {
+    "title": "WordPress SEO best practices for business websites",
+    "slug": "wordpress-seo-best-practices",
+    "kind": "Guide",
+    "published_at": "2026-12-08 15:00:00",
+    "excerpt": "The WordPress SEO settings and habits that matter: indexing, permalinks, titles and descriptions, headings, internal links, images, schema, speed and Search Console.",
+    "meta_title": "WordPress SEO Best Practices for Business Sites",
+    "meta_description": "WordPress SEO checklist: indexing, permalinks, meta titles and descriptions, headings, internal links, image alt text, schema and Search Console.",
+    "meta_keywords": "wordpress seo, wordpress seo best practices, wordpress seo checklist, yoast seo, rank math, google search console, local seo bangladesh",
+    "body": [
+      {
+        "t": "p",
+        "c": "WordPress handles a lot of technical SEO well out of the box. What separates sites that rank from sites that do not is getting a few settings right and publishing genuinely useful pages. Here is the checklist I run on every WordPress site I build."
+      },
+      {
+        "t": "h",
+        "c": "Make sure Google is allowed in"
+      },
+      {
+        "t": "p",
+        "c": "Under Settings → Reading, the option Discourage search engines from indexing this site must be unticked on the live site. It is often switched on during development and forgotten — and then nothing ranks. Also confirm the site loads only on one version (https, with or without www) and the others redirect to it."
+      },
+      {
+        "t": "h",
+        "c": "Use clean permalinks"
+      },
+      {
+        "t": "p",
+        "c": "Set Settings → Permalinks to Post name so URLs read like /services/laravel-development instead of /?p=123. Keep slugs short and descriptive, and if you change the URL of a page that already has traffic, add a 301 redirect from the old address."
+      },
+      {
+        "t": "h",
+        "c": "Write a title and description for every important page"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use one SEO plugin (Yoast SEO or Rank Math) to set the title tag and meta description per page.",
+          "Put the main topic near the start of the title and keep it to about 60 characters.",
+          "Write the meta description as a reason to click, around 150–160 characters. Google may rewrite it, but a good one is often used.",
+          "Give every page a unique title — duplicates confuse both search engines and visitors."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Structure content with headings"
+      },
+      {
+        "t": "p",
+        "c": "Each page should have one H1 (usually the page title) and logical H2 and H3 subheadings below it. Headings help readers scan and help search engines understand what each section covers. Pick headings for meaning, not for font size."
+      },
+      {
+        "t": "h",
+        "c": "Link your own pages together"
+      },
+      {
+        "t": "p",
+        "c": "Internal links guide visitors to related content and show search engines which pages matter. Link from blog posts to the relevant service page, and from service pages to case studies. Use descriptive link text such as WordPress maintenance plans rather than click here."
+      },
+      {
+        "t": "h",
+        "c": "Optimise images"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Use descriptive file names and alt text that explains the image — alt text is also essential for accessibility.",
+          "Compress images and serve modern formats like WebP so pages stay fast.",
+          "Set a featured image for posts so links shared on social media show a proper preview."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Add structured data"
+      },
+      {
+        "t": "p",
+        "c": "Schema markup helps search engines understand your business, articles, products and FAQs, and can make results eligible for rich features. SEO plugins add the basics automatically; check the output with Google's Rich Results Test, and only mark up information that is actually visible on the page."
+      },
+      {
+        "t": "h",
+        "c": "Sitemaps and Search Console"
+      },
+      {
+        "t": "p",
+        "c": "WordPress has generated an XML sitemap at /wp-sitemap.xml since version 5.5; SEO plugins replace it with their own. Add the site to Google Search Console, submit the sitemap, and check the Pages report for anything that is not indexed and why. Search Console also shows the real search terms that bring visitors to your site — the best guide for what to write next."
+      },
+      {
+        "t": "h",
+        "c": "Speed is part of SEO"
+      },
+      {
+        "t": "p",
+        "c": "Core Web Vitals are part of Google's page experience signals, and slow pages lose visitors anyway. Caching, optimised images and a lean theme help rankings and conversions at the same time."
+      },
+      {
+        "t": "h",
+        "c": "Local SEO for businesses in Bangladesh"
+      },
+      {
+        "t": "ul",
+        "c": [
+          "Create and verify a Google Business Profile with the correct category, address, phone number and opening hours.",
+          "Show the same business name, address and phone number on the website as on the profile.",
+          "Add a location page or clear service-area text, for example Dhaka and the cities you serve.",
+          "Ask happy clients for reviews and reply to them."
+        ]
+      },
+      {
+        "t": "h",
+        "c": "Then publish consistently"
+      },
+      {
+        "t": "p",
+        "c": "Settings get you in the game; content wins it. Pages that answer real customer questions in depth — prices, comparisons, how-to guides, case studies — are what attract links, enquiries and steady rankings over time."
+      }
+    ],
+    "read_time": "4 min",
+    "date_label": "Dec 2026",
+    "image": "assets/frontend/images/blog/wordpress-seo-best-practices.webp",
+    "status": "published"
+  }
+]

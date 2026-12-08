@@ -4,7 +4,7 @@
   const cfg = window.ADMIN_CONFIG || {};
   const D = window.ADMIN_DATA || {};
   const routes = cfg.routes || {};
-  const ROUTE = { projects: 'projects', posts: 'blog', services: 'services', skills: 'skills', experience: 'experience', messages: 'messages' };
+  const ROUTE = { projects: 'projects', posts: 'blog', services: 'services', plans: 'pricing', skills: 'skills', experience: 'experience', messages: 'messages' };
   const cache = {};
   Object.keys(D).forEach(k => { if (Array.isArray(D[k])) cache[k] = D[k].slice(); });
   const list = (n) => (cache[n] = cache[n] || []);
